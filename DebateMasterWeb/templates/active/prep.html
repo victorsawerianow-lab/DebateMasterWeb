@@ -1,0 +1,997 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto flex gap-6 relative">
+
+    <div class="flex-grow max-w-5xl transition-all duration-300" id="main-prep-area">
+
+        <!-- GLOBAL HEADER -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 mb-6 border border-gray-100">
+            <div class="text-center mb-4">
+                <h1 class="text-2xl font-bold text-gray-700 mb-1">Smart Prep Room</h1>
+                <div class="text-7xl font-mono font-bold text-blue-600 tracking-wider" id="timer">15:00</div>
+            </div>
+            <div class="flex justify-center gap-3 mb-6">
+                <button onclick="startTimer()"
+                    class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-full font-bold shadow transition transform hover:scale-105 text-sm"><i
+                        class="fas fa-play mr-1"></i> Start</button>
+                <button onclick="pauseTimer()"
+                    class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-2 rounded-full font-bold shadow transition transform hover:scale-105 text-sm"><i
+                        class="fas fa-pause mr-1"></i> Pause</button>
+                <button onclick="resetTimer()"
+                    class="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-full font-bold shadow transition transform hover:scale-105 text-sm"><i
+                        class="fas fa-redo mr-1"></i> Reset</button>
+            </div>
+            <!-- Role Selector -->
+            <div class="mt-4">
+                <p class="text-xs font-bold text-gray-500 mb-3 uppercase tracking-wider text-center">My Role</p>
+                <div class="grid grid-cols-4 gap-3 max-w-xl mx-auto">
+                    <div class="text-center">
+                        <p class="text-[10px] font-bold text-blue-500 mb-1 uppercase">OG</p>
+                        <button type="button" onclick="selectRole(this,'PM')"
+                            class="role-btn w-full px-3 py-2 rounded-lg text-sm font-bold border-2 border-blue-400 bg-blue-50 text-blue-700 hover:bg-blue-100 transition mb-1">PM</button>
+                        <button type="button" onclick="selectRole(this,'DPM')"
+                            class="role-btn w-full px-3 py-2 rounded-lg text-sm font-bold border-2 border-blue-300 bg-white text-blue-600 hover:bg-blue-50 transition">DPM</button>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-[10px] font-bold text-red-500 mb-1 uppercase">OO</p>
+                        <button type="button" onclick="selectRole(this,'LO')"
+                            class="role-btn w-full px-3 py-2 rounded-lg text-sm font-bold border-2 border-red-400 bg-red-50 text-red-700 hover:bg-red-100 transition mb-1">LO</button>
+                        <button type="button" onclick="selectRole(this,'DLO')"
+                            class="role-btn w-full px-3 py-2 rounded-lg text-sm font-bold border-2 border-red-300 bg-white text-red-600 hover:bg-red-50 transition">DLO</button>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-[10px] font-bold text-yellow-600 mb-1 uppercase">CG</p>
+                        <button type="button" onclick="selectRole(this,'MG')"
+                            class="role-btn w-full px-3 py-2 rounded-lg text-sm font-bold border-2 border-yellow-400 bg-yellow-50 text-yellow-700 hover:bg-yellow-100 transition mb-1">MG</button>
+                        <button type="button" onclick="selectRole(this,'GW')"
+                            class="role-btn w-full px-3 py-2 rounded-lg text-sm font-bold border-2 border-purple-300 bg-purple-50 text-purple-700 hover:bg-purple-100 transition">GW</button>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-[10px] font-bold text-orange-600 mb-1 uppercase">CO</p>
+                        <button type="button" onclick="selectRole(this,'MO')"
+                            class="role-btn w-full px-3 py-2 rounded-lg text-sm font-bold border-2 border-orange-400 bg-orange-50 text-orange-700 hover:bg-orange-100 transition mb-1">MO</button>
+                        <button type="button" onclick="selectRole(this,'OW')"
+                            class="role-btn w-full px-3 py-2 rounded-lg text-sm font-bold border-2 border-pink-300 bg-pink-50 text-pink-700 hover:bg-pink-100 transition">OW</button>
+                    </div>
+                </div>
+                <input type="hidden" id="selected-role" value="PM">
+            </div>
+        </div>
+
+        <!-- Motion Text Box -->
+        <div class="bg-white rounded-2xl shadow-lg p-5 mb-6 border-l-4 border-gray-800">
+            <label class="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider"><i
+                    class="fas fa-scroll text-gray-600 mr-1"></i>Motion</label>
+            <textarea id="motion-text" rows="2"
+                class="w-full p-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500 resize-none text-lg font-semibold text-gray-800"
+                placeholder="Enter or paste the motion here..."></textarea>
+        </div>
+
+        <!-- PHASE NAVIGATION BAR -->
+        <div class="bg-white rounded-2xl shadow-lg p-4 mb-6 border border-gray-100">
+            <div class="flex items-center justify-between max-w-3xl mx-auto">
+                <button onclick="goToPhase(1)" id="nav-1"
+                    class="phase-nav flex flex-col items-center cursor-pointer group">
+                    <div id="nav-dot-1"
+                        class="w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center font-bold text-sm shadow-lg transition-all">
+                        1</div>
+                    <span class="text-[10px] font-bold mt-1 text-blue-600">Scope</span>
+                </button>
+                <div class="flex-1 h-1 bg-gray-200 mx-2 rounded">
+                    <div id="prog-1" class="h-full bg-blue-500 rounded transition-all" style="width:0%"></div>
+                </div>
+                <button onclick="goToPhase(2)" id="nav-2"
+                    class="phase-nav flex flex-col items-center cursor-pointer group">
+                    <div id="nav-dot-2"
+                        class="w-10 h-10 rounded-full bg-gray-300 text-gray-500 flex items-center justify-center font-bold text-sm transition-all">
+                        2</div>
+                    <span class="text-[10px] font-bold mt-1 text-gray-400">Targets</span>
+                </button>
+                <div class="flex-1 h-1 bg-gray-200 mx-2 rounded">
+                    <div id="prog-2" class="h-full bg-orange-500 rounded transition-all" style="width:0%"></div>
+                </div>
+                <button onclick="goToPhase(3)" id="nav-3"
+                    class="phase-nav flex flex-col items-center cursor-pointer group">
+                    <div id="nav-dot-3"
+                        class="w-10 h-10 rounded-full bg-gray-300 text-gray-500 flex items-center justify-center font-bold text-sm transition-all">
+                        3</div>
+                    <span class="text-[10px] font-bold mt-1 text-gray-400">Strategy</span>
+                </button>
+                <div class="flex-1 h-1 bg-gray-200 mx-2 rounded">
+                    <div id="prog-3" class="h-full bg-green-500 rounded transition-all" style="width:0%"></div>
+                </div>
+                <button onclick="goToPhase(4)" id="nav-4"
+                    class="phase-nav flex flex-col items-center cursor-pointer group">
+                    <div id="nav-dot-4"
+                        class="w-10 h-10 rounded-full bg-gray-300 text-gray-500 flex items-center justify-center font-bold text-sm transition-all">
+                        4</div>
+                    <span class="text-[10px] font-bold mt-1 text-gray-400">Build</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- PHASE 1: SCOPE & CLARIFICATIONS       -->
+        <!-- ══════════════════════════════════════ -->
+        <div id="phase-1" class="phase-panel">
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 border-l-4 border-blue-500">
+                <h2 class="text-xl font-bold text-gray-800 mb-1 flex items-center">
+                    <span
+                        class="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-3">1</span>
+                    Scope & Clarifications
+                </h2>
+                <p class="text-xs text-gray-400 mb-5 ml-11">Define the boundaries before generating arguments.
+                    <strong>Never
+                        argue in a vacuum.</strong>
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1 uppercase tracking-wider">Motion
+                            Type</label>
+                        <select id="motion-type"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white"
+                            onchange="showMotionTypeHint()">
+                            <option value="">Select type...</option>
+                            <option value="THR">THR – Requires Counterfactual</option>
+                            <option value="THW">THW – Requires Mechanism</option>
+                            <option value="THBT">THBT – Requires Should/Hypothetical</option>
+                            <option value="THAS">TH, as X – Requires Actor Interests</option>
+                        </select>
+                        <p id="motion-type-hint" class="text-xs text-gray-400 mt-1 italic"></p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1 uppercase tracking-wider">Key Words /
+                            Modifiers</label>
+                        <input type="text" id="keywords" placeholder="e.g. 'aggressively redistribute', 'prioritize'"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400">
+                    </div>
+                </div>
+
+                <!-- Debate Scope -->
+                <div class="mt-5">
+                    <label class="block text-xs font-bold text-gray-500 mb-1 uppercase tracking-wider"><i
+                            class="fas fa-crosshairs text-blue-400 mr-1"></i>Debate Scope</label>
+                    <textarea id="debate-scope" rows="2"
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"
+                        placeholder="What is this debate fundamentally about? Define the boundaries..."></textarea>
+                    <p class="text-xs text-gray-400 mt-1 italic">Outline the scope so arguments stay relevant. Required
+                        to
+                        advance.</p>
+                </div>
+
+                <!-- Defining Terms -->
+                <div class="mt-5">
+                    <label class="block text-xs font-bold text-gray-500 mb-1 uppercase tracking-wider"><i
+                            class="fas fa-book text-blue-400 mr-1"></i>Defining Terms</label>
+                    <div id="defining-terms-container">
+                        <div class="defining-term-row flex gap-2 mb-2">
+                            <input type="text" placeholder="Term"
+                                class="term-key w-1/3 p-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-blue-400">
+                            <input type="text" placeholder="Operational definition"
+                                class="term-val flex-1 p-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-blue-400">
+                            <button onclick="this.parentElement.remove()"
+                                class="text-gray-300 hover:text-red-500 px-2"><i class="fas fa-times"></i></button>
+                        </div>
+                    </div>
+                    <button onclick="addDefiningTerm()"
+                        class="text-sm font-bold text-blue-500 hover:text-blue-600 flex items-center mt-1"><i
+                            class="fas fa-plus-circle mr-1"></i>Add Term</button>
+                </div>
+
+                <!-- Big Picture -->
+                <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1 uppercase tracking-wider"><i
+                                class="fas fa-bullseye text-red-400 mr-1"></i>Why was this motion set?</label>
+                        <textarea id="big-picture-why" rows="2"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"
+                            placeholder="What's the real-world controversy?"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1 uppercase tracking-wider"><i
+                                class="fas fa-search text-orange-400 mr-1"></i>What problem is it addressing?</label>
+                        <textarea id="big-picture-problem" rows="2"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"
+                            placeholder="The core tension or injustice..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Gate Button -->
+                <div class="mt-6 flex justify-end">
+                    <button onclick="advancePhase()" id="gate-btn-1"
+                        class="bg-blue-500 hover:bg-blue-600 text-white px-8 py-3 rounded-xl font-bold shadow-lg transition transform hover:scale-105 flex items-center disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
+                        disabled>
+                        Phase 2: Targets <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- PHASE 2: OPPOSITION ANALYSIS          -->
+        <!-- ══════════════════════════════════════ -->
+        <div id="phase-2" class="phase-panel hidden">
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 border-l-4 border-orange-500">
+                <h2 class="text-xl font-bold text-gray-800 mb-1 flex items-center">
+                    <span
+                        class="bg-orange-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-3">2</span>
+                    Opposition Analysis & Target Identification
+                </h2>
+                <p class="text-xs text-gray-400 mb-5 ml-11">Predict who you need to beat and map the likely clashes.</p>
+
+                <!-- Target Teams -->
+                <div class="mb-5">
+                    <label class="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider"><i
+                            class="fas fa-target text-orange-400 mr-1"></i>Target Teams (who must you beat?)</label>
+                    <div id="target-teams" class="flex flex-wrap gap-3">
+                        <label
+                            class="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-lg px-4 py-2 cursor-pointer hover:bg-blue-100 transition">
+                            <input type="checkbox" class="target-check w-4 h-4 text-blue-500 rounded" value="OG"> <span
+                                class="font-bold text-sm text-blue-700">OG</span>
+                        </label>
+                        <label
+                            class="flex items-center gap-2 bg-red-50 border border-red-200 rounded-lg px-4 py-2 cursor-pointer hover:bg-red-100 transition">
+                            <input type="checkbox" class="target-check w-4 h-4 text-red-500 rounded" value="OO"> <span
+                                class="font-bold text-sm text-red-700">OO</span>
+                        </label>
+                        <label
+                            class="flex items-center gap-2 bg-yellow-50 border border-yellow-200 rounded-lg px-4 py-2 cursor-pointer hover:bg-yellow-100 transition">
+                            <input type="checkbox" class="target-check w-4 h-4 text-yellow-500 rounded" value="CG">
+                            <span class="font-bold text-sm text-yellow-700">CG</span>
+                        </label>
+                        <label
+                            class="flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-lg px-4 py-2 cursor-pointer hover:bg-orange-100 transition">
+                            <input type="checkbox" class="target-check w-4 h-4 text-orange-500 rounded" value="CO">
+                            <span class="font-bold text-sm text-orange-700">CO</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Opponent's Best Case -->
+                <div class="mb-5">
+                    <label class="block text-xs font-bold text-gray-500 mb-1 uppercase tracking-wider"><i
+                            class="fas fa-chess text-gray-500 mr-1"></i>Opponent's Best Case</label>
+                    <textarea id="opp-best-case" rows="3"
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-400 resize-none"
+                        placeholder="What's the strongest, most obvious argument they'll run?"></textarea>
+                </div>
+
+                <!-- Diagonal POI Planner -->
+                <div class="mb-5">
+                    <label class="block text-xs font-bold text-gray-500 mb-1 uppercase tracking-wider"><i
+                            class="fas fa-comments text-purple-400 mr-1"></i>Diagonal POI Planner</label>
+                    <textarea id="diagonal-poi" rows="2"
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 resize-none"
+                        placeholder="What POIs might the diagonal team ask you? How will you respond?"></textarea>
+                    <p class="text-xs text-gray-400 mt-1 italic">Anticipate cross-matrix attacks before they happen.</p>
+                </div>
+
+                <!-- Clash Categories -->
+                <p class="text-xs font-bold text-gray-500 mb-3 uppercase tracking-wider">Clash Categories <span
+                        class="font-normal text-gray-400">(select all that apply)</span></p>
+                <div id="clashes-container" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div class="border border-gray-200 rounded-xl p-4 hover:border-orange-400 transition">
+                        <div class="flex items-center mb-2">
+                            <input type="checkbox" id="clash-framing" class="w-4 h-4 text-orange-500 rounded mr-2">
+                            <label for="clash-framing" class="font-bold text-gray-700 text-sm">Framing
+                                Contention</label>
+                        </div>
+                        <p class="text-xs text-gray-400 mb-2">"Where does this matter most?"</p>
+                        <input type="text" placeholder="e.g. West vs. Developing World"
+                            class="w-full p-2 border border-gray-200 rounded text-sm focus:outline-none focus:ring-1 focus:ring-orange-400">
+                    </div>
+                    <div class="border border-gray-200 rounded-xl p-4 hover:border-orange-400 transition">
+                        <div class="flex items-center mb-2">
+                            <input type="checkbox" id="clash-mechanism" class="w-4 h-4 text-orange-500 rounded mr-2">
+                            <label for="clash-mechanism" class="font-bold text-gray-700 text-sm">Mechanism
+                                Contention</label>
+                        </div>
+                        <p class="text-xs text-gray-400 mb-2">"Will this actually work, or backlash?"</p>
+                        <input type="text" placeholder="e.g. Government capacity, enforcement"
+                            class="w-full p-2 border border-gray-200 rounded text-sm focus:outline-none focus:ring-1 focus:ring-orange-400">
+                    </div>
+                    <div class="border border-gray-200 rounded-xl p-4 hover:border-orange-400 transition">
+                        <div class="flex items-center mb-2">
+                            <input type="checkbox" id="clash-weighoff" class="w-4 h-4 text-orange-500 rounded mr-2">
+                            <label for="clash-weighoff" class="font-bold text-gray-700 text-sm">Weigh-off
+                                Contention</label>
+                        </div>
+                        <p class="text-xs text-gray-400 mb-2">"Which impact is more important?"</p>
+                        <input type="text" placeholder="e.g. Mass Mobilization vs. Core Commitment"
+                            class="w-full p-2 border border-gray-200 rounded text-sm focus:outline-none focus:ring-1 focus:ring-orange-400">
+                    </div>
+                </div>
+                <button onclick="addClash()"
+                    class="text-sm font-bold text-orange-500 hover:text-orange-600 flex items-center"><i
+                        class="fas fa-plus-circle mr-1"></i>Add Custom Clash</button>
+
+                <div class="mt-6 flex justify-between">
+                    <button onclick="goToPhase(1)"
+                        class="text-gray-500 hover:text-gray-700 font-bold flex items-center"><i
+                            class="fas fa-arrow-left mr-2"></i>Back to Scope</button>
+                    <button onclick="advancePhase()" id="gate-btn-2"
+                        class="bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-xl font-bold shadow-lg transition transform hover:scale-105 flex items-center disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
+                        disabled>
+                        Phase 3: Strategy <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- PHASE 3: STRATEGIC CONTENTION SELECT  -->
+        <!-- ══════════════════════════════════════ -->
+        <div id="phase-3" class="phase-panel hidden">
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 border-l-4 border-green-500">
+                <h2 class="text-xl font-bold text-gray-800 mb-1 flex items-center">
+                    <span
+                        class="bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-3">3</span>
+                    Strategic Contention Selection
+                </h2>
+                <p class="text-xs text-gray-400 mb-5 ml-11">Define your argument goals and their comparative positioning
+                    before writing analysis.</p>
+
+                <div id="contentions-container">
+                    <div class="contention-card bg-green-50 border border-green-200 rounded-xl p-5 mb-4">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-bold text-green-600 uppercase">Contention 1</span>
+                            <button onclick="removeContention(this)"
+                                class="text-gray-300 hover:text-red-500 hidden delete-contention-btn"><i
+                                    class="fas fa-trash"></i></button>
+                        </div>
+                        <div class="mb-3">
+                            <label class="block text-xs font-bold text-gray-500 mb-1 uppercase">Goal — What does this
+                                argument achieve?</label>
+                            <textarea rows="2"
+                                class="contention-goal w-full p-3 border border-green-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-400 resize-none bg-white"
+                                placeholder="e.g. Proves that the harms of status quo outweigh transition costs..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1 uppercase">Comparative Positioning
+                                —
+                                How does this affect opposing cases?</label>
+                            <select
+                                class="contention-positioning w-full p-3 border border-green-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-400 bg-white">
+                                <option value="">Select positioning...</option>
+                                <option value="undermines_mechanism">Undermines their mechanism</option>
+                                <option value="outweighs_impact">Outweighs their impact</option>
+                                <option value="reframes_characterization">Reframes their characterization</option>
+                                <option value="fills_gap">Fills a gap they ignore</option>
+                                <option value="independent_reason">Provides an independent reason to vote</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="addContention()"
+                    class="w-full py-3 border-2 border-dashed border-green-300 rounded-xl text-green-600 font-bold hover:bg-green-50 transition flex items-center justify-center">
+                    <i class="fas fa-plus-circle mr-2"></i>Add Contention
+                </button>
+
+                <div class="mt-6 flex justify-between">
+                    <button onclick="goToPhase(2)"
+                        class="text-gray-500 hover:text-gray-700 font-bold flex items-center"><i
+                            class="fas fa-arrow-left mr-2"></i>Back to Targets</button>
+                    <button onclick="advancePhase()" id="gate-btn-3"
+                        class="bg-green-500 hover:bg-green-600 text-white px-8 py-3 rounded-xl font-bold shadow-lg transition transform hover:scale-105 flex items-center disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
+                        disabled>
+                        Phase 4: Build <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- PHASE 4: MECHANISM & ARG GENERATION   -->
+        <!-- ══════════════════════════════════════ -->
+        <div id="phase-4" class="phase-panel hidden">
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 border-l-4 border-purple-500">
+                <h2 class="text-xl font-bold text-gray-800 mb-1 flex items-center">
+                    <span
+                        class="bg-purple-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-3">4</span>
+                    Mechanism & Analysis Generation
+                </h2>
+                <p class="text-xs text-gray-400 mb-5 ml-11">Now build your full arguments with multiple mechanisms per
+                    contention.</p>
+
+                <div id="arguments-container">
+                    <!-- Populated dynamically from Phase 3 contentions -->
+                </div>
+
+                <!-- Bias Checkpoint -->
+                <div class="bg-red-50 border border-red-200 rounded-xl p-5 mt-6">
+                    <label class="flex items-start gap-3 cursor-pointer">
+                        <input type="checkbox" id="bias-check"
+                            class="w-5 h-5 text-red-500 rounded mt-0.5 flex-shrink-0">
+                        <div>
+                            <span class="font-bold text-red-800 text-base">Bias Checkpoint</span>
+                            <p class="text-red-600 text-sm mt-1">Have we checked for shared political biases or
+                                assumptions
+                                that the judge might <strong>not</strong> agree with?</p>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="mt-6 flex justify-between">
+                    <button onclick="goToPhase(3)"
+                        class="text-gray-500 hover:text-gray-700 font-bold flex items-center"><i
+                            class="fas fa-arrow-left mr-2"></i>Back to Strategy</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- EVIDENCE QUICK-SEARCH SIDE PANEL (Toggleable) -->
+    <div id="evidence-panel"
+        class="w-80 flex-shrink-0 bg-white border border-gray-200 shadow-xl rounded-2xl flex flex-col h-[calc(100vh-2rem)] sticky top-4 transition-transform duration-300 translate-x-[110%] fixed right-4 z-50">
+        <div class="p-4 bg-blue-600 rounded-t-2xl flex justify-between items-center text-white">
+            <h3 class="font-bold text-sm flex items-center"><i class="fas fa-search-location mr-2"></i>Live Evidence
+                Search</h3>
+            <button onclick="toggleEvidencePanel()" class="hover:text-blue-200 transition"><i
+                    class="fas fa-times"></i></button>
+        </div>
+        <div class="p-4 border-b">
+            <div class="flex gap-2">
+                <input type="text" id="evidence-search-input" placeholder="Search stats, facts, examples..."
+                    class="w-full text-sm py-2 px-3 border border-gray-300 rounded focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                    onkeypress="if(event.key === 'Enter') prepSearchEvidence()">
+                <button onclick="prepSearchEvidence()" id="evidence-search-btn"
+                    class="bg-blue-600 text-white px-3 py-2 rounded hover:bg-blue-700 transition"><i
+                        class="fas fa-search"></i></button>
+            </div>
+        </div>
+        <div id="evidence-results" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 custom-scrollbar">
+            <!-- Search Results Rendered Here -->
+            <div class="text-center text-gray-400 text-sm mt-10">
+                <i class="fas fa-robot text-4xl mb-3 opacity-20"></i>
+                <p>Lookup real-world data to strengthen your mechanisms.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toggle Panel Button -->
+    <button onclick="toggleEvidencePanel()" id="toggle-evidence-btn"
+        class="fixed right-0 top-1/2 transform -translate-y-1/2 bg-blue-600 text-white p-3 rounded-l-xl shadow-lg hover:bg-blue-700 transition z-40">
+        <i class="fas fa-search"></i>
+    </button>
+
+    <!-- ACTION BAR -->
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedData = localStorage.getItem('motionForPrep');
+            if (savedData) {
+                try {
+                    const data = JSON.parse(savedData);
+                    const motionInput = document.getElementById('motion-text');
+                    motionInput.value = data.text;
+
+                    // Trigger input event to auto-detect Motion Type
+                    motionInput.dispatchEvent(new Event('input', { 'bubbles': true }));
+
+                    // Clear it so it doesn't repopulate forever on refreshes for new debates
+                    // Note: You can keep it if you want it to persist across reloads
+                } catch (e) {
+                    console.error("Error parsing motion from localStorage:", e);
+                }
+            }
+        });
+
+        // ── State Machine ──
+        let currentPhase = 1;
+        const phaseColors = { 1: 'blue', 2: 'orange', 3: 'green', 4: 'purple' };
+        let dropTarget = null;
+
+        function isBackHalf() {
+            const r = document.getElementById('selected-role').value;
+            return ['DPM', 'DLO', 'MG', 'MO', 'GW', 'OW'].includes(r);
+        }
+
+        function validateGate(phase) {
+            if (phase === 1) {
+                const motion = document.getElementById('motion-text').value.trim();
+                const scope = document.getElementById('debate-scope').value.trim();
+                const hasTerms = document.querySelectorAll('.term-key').length > 0 &&
+                    [...document.querySelectorAll('.term-key')].some(k => k.value.trim());
+                return motion && (scope || hasTerms);
+            }
+            if (phase === 2) {
+                const hasTarget = [...document.querySelectorAll('.target-check')].some(c => c.checked);
+                const oppCase = document.getElementById('opp-best-case').value.trim();
+                return hasTarget && oppCase;
+            }
+            if (phase === 3) {
+                const cards = document.querySelectorAll('.contention-card');
+                return [...cards].some(c => {
+                    const goal = c.querySelector('.contention-goal').value.trim();
+                    const pos = c.querySelector('.contention-positioning').value;
+                    return goal && pos;
+                });
+            }
+            return true;
+        }
+
+        function updateGateButtons() {
+            for (let p = 1; p <= 3; p++) {
+                const btn = document.getElementById('gate-btn-' + p);
+                if (btn) btn.disabled = !validateGate(p);
+            }
+        }
+
+        function updateNavBar() {
+            for (let i = 1; i <= 4; i++) {
+                const dot = document.getElementById('nav-dot-' + i);
+                const c = phaseColors[i];
+                if (i < currentPhase) {
+                    dot.className = `w-10 h-10 rounded-full bg-${c}-500 text-white flex items-center justify-center font-bold text-sm shadow-lg transition-all`;
+                    dot.innerHTML = '<i class="fas fa-check"></i>';
+                } else if (i === currentPhase) {
+                    dot.className = `w-10 h-10 rounded-full bg-${c}-500 text-white flex items-center justify-center font-bold text-sm shadow-lg ring-4 ring-${c}-200 transition-all`;
+                    dot.textContent = i;
+                } else {
+                    dot.className = 'w-10 h-10 rounded-full bg-gray-300 text-gray-500 flex items-center justify-center font-bold text-sm transition-all';
+                    dot.textContent = i;
+                }
+            }
+            for (let i = 1; i <= 3; i++) {
+                const prog = document.getElementById('prog-' + i);
+                prog.style.width = (i < currentPhase) ? '100%' : '0%';
+            }
+        }
+
+        function showPhase(n) {
+            document.querySelectorAll('.phase-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('phase-' + n).classList.remove('hidden');
+            currentPhase = n;
+            updateNavBar();
+            updateGateButtons();
+            if (n === 4) buildPhase4();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function advancePhase() {
+            if (!validateGate(currentPhase)) return;
+            if (currentPhase < 4) showPhase(currentPhase + 1);
+        }
+
+        function goToPhase(n) {
+            if (n <= currentPhase || n === currentPhase + 1 && validateGate(currentPhase)) {
+                showPhase(n);
+            }
+        }
+
+        // ── Phase 4 Builder ──
+        function buildPhase4() {
+            const container = document.getElementById('arguments-container');
+            const cards = document.querySelectorAll('.contention-card');
+            const backHalf = isBackHalf();
+            container.innerHTML = '';
+            cards.forEach((card, idx) => {
+                const goal = card.querySelector('.contention-goal').value;
+                const pos = card.querySelector('.contention-positioning');
+                const posText = pos.options[pos.selectedIndex]?.text || '';
+                const div = document.createElement('div');
+                div.className = 'argument-block mb-6 bg-gray-50 border border-gray-200 rounded-2xl p-5';
+                div.dataset.dropped = 'false';
+                div.innerHTML = `
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <span class="text-xs font-bold text-purple-600 uppercase">Contention ${idx + 1}</span>
+                        <p class="text-sm font-bold text-gray-800 mt-1">${goal}</p>
+                        <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-bold">${posText}</span>
+                    </div>
+                    <button onclick="initDrop(this)" class="text-xs text-red-400 hover:text-red-600 font-bold flex items-center gap-1">
+                        <i class="fas fa-archive"></i> Drop
+                    </button>
+                </div>
+                <div class="mechanisms-list">
+                    ${buildMechanism(1, backHalf)}
+                </div>
+                <div class="flex flex-wrap gap-4 mt-3 items-center">
+                    <button onclick="addMechanism(this)" class="text-sm font-bold text-purple-500 hover:text-purple-600 flex items-center">
+                        <i class="fas fa-plus-circle mr-1"></i>Add Mechanism Layer
+                    </button>
+                    <button onclick="askAICoach(this)" class="text-sm font-bold text-blue-600 hover:text-white hover:bg-blue-600 flex items-center bg-blue-50 px-4 py-1.5 rounded-full border border-blue-300 transition shadow-sm ml-auto">
+                        <i class="fas fa-robot mr-2"></i>Ask AI Coach
+                    </button>
+                </div>
+                <!-- AI Feedback Container -->
+                <div class="ai-feedback-container hidden mt-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-5 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+                    <div class="flex justify-between items-start mb-3">
+                        <h4 class="font-bold text-blue-800 flex items-center"><i class="fas fa-brain mr-2"></i>WUDC Adjudicator Analysis</h4>
+                        <span class="text-xs font-bold text-blue-600 bg-white px-3 py-1 rounded-full border border-blue-200 ai-score-badge">Score: --/1.0</span>
+                    </div>
+                    <div class="space-y-3 text-sm text-gray-700">
+                        <p><strong class="text-gray-900">Missing Burdens:</strong> <span class="ai-burdens"></span></p>
+                        <p><strong class="text-gray-900">Mechanism Critique:</strong> <span class="ai-mechanism"></span></p>
+                        <p><strong class="text-gray-900">Weighing check:</strong> <span class="ai-weighing"></span></p>
+                        <p><strong class="text-gray-900">Rebuttal Gaps:</strong> <span class="ai-rebuttal"></span></p>
+                        <div class="mt-3 p-3 bg-white rounded border-l-4 border-green-500">
+                            <strong class="text-green-700 block mb-1"><i class="fas fa-wrench mr-1"></i>Coach's Action Item:</strong> 
+                            <span class="ai-action italic"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="drop-overlay hidden absolute inset-0 bg-red-50/80 rounded-2xl flex items-center justify-center z-20">
+                    <div class="text-center">
+                        <i class="fas fa-archive text-red-400 text-3xl mb-2"></i>
+                        <p class="text-red-600 font-bold text-sm">Archived</p>
+                        <p class="text-red-400 text-xs drop-reason-display"></p>
+                    </div>
+                </div>
+            `;
+                div.style.position = 'relative';
+                container.appendChild(div);
+            });
+        }
+
+        function buildMechanism(n, backHalf) {
+            return `
+        <div class="mechanism-row bg-white rounded-xl border border-gray-200 p-4 mb-3">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-bold text-gray-500">Mechanism ${n}</span>
+                ${n > 1 ? '<button onclick="this.closest(\'.mechanism-row\').remove()" class="text-gray-300 hover:text-red-500"><i class="fas fa-times"></i></button>' : ''}
+            </div>
+            <div class="flex flex-col md:flex-row gap-0">
+                <div class="flex-1 bg-red-50 border border-red-200 ${n === 1 ? 'rounded-l-xl' : ''} p-3 relative">
+                    <h4 class="text-xs font-bold text-red-600 uppercase mb-1">Problem</h4>
+                    <textarea rows="2" class="mech-problem w-full p-2 border border-red-200 rounded text-sm focus:outline-none focus:ring-1 focus:ring-red-400 resize-none bg-white" placeholder="What's wrong?"></textarea>
+                    <div class="hidden md:block absolute top-1/2 -right-2 transform -translate-y-1/2 text-gray-300 z-10">→</div>
+                </div>
+                <div class="flex-1 bg-orange-50 border border-orange-200 p-3 relative">
+                    <h4 class="text-xs font-bold text-orange-600 uppercase mb-1">Root Cause</h4>
+                    <textarea rows="2" class="mech-rootcause w-full p-2 border border-orange-200 rounded text-sm focus:outline-none focus:ring-1 focus:ring-orange-400 resize-none bg-white" placeholder="WHY?"></textarea>
+                    <div class="hidden md:block absolute top-1/2 -right-2 transform -translate-y-1/2 text-gray-300 z-10">→</div>
+                </div>
+                <div class="flex-1 bg-yellow-50 border border-yellow-200 p-3 relative">
+                    <h4 class="text-xs font-bold text-yellow-600 uppercase mb-1">Mechanism</h4>
+                    <textarea rows="2" class="mech-mechanism w-full p-2 border border-yellow-200 rounded text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400 resize-none bg-white" placeholder="HOW?"></textarea>
+                    <div class="hidden md:block absolute top-1/2 -right-2 transform -translate-y-1/2 text-gray-300 z-10">→</div>
+                </div>
+                <div class="flex-1 bg-green-50 border border-green-200 p-3 relative">
+                    <h4 class="text-xs font-bold text-green-600 uppercase mb-1">Impact</h4>
+                    <textarea rows="2" class="mech-impact w-full p-2 border border-green-200 rounded text-sm focus:outline-none focus:ring-1 focus:ring-green-400 resize-none bg-white" placeholder="WHO benefits?"></textarea>
+                    <div class="hidden md:block absolute top-1/2 -right-2 transform -translate-y-1/2 text-gray-300 z-10">→</div>
+                </div>
+                <div class="flex-1 bg-blue-50 border border-blue-200 ${n === 1 ? 'rounded-r-xl' : ''} p-3">
+                    <h4 class="text-xs font-bold text-blue-600 uppercase mb-1">Weighing</h4>
+                    <textarea rows="2" class="mech-weighing w-full p-2 border border-blue-200 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-400 resize-none bg-white" placeholder="WHY outweighs?"></textarea>
+                </div>
+            </div>
+            ${backHalf ? `
+            <div class="mt-3 flex gap-4 bg-purple-50 p-3 rounded-lg border border-purple-200">
+                <label class="flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="checkbox" class="bh-gap w-4 h-4 text-purple-500 rounded">
+                    <span class="text-purple-700 font-bold text-xs">Addresses Top Half gap</span>
+                </label>
+                <label class="flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="checkbox" class="bh-distinct w-4 h-4 text-purple-500 rounded">
+                    <span class="text-purple-700 font-bold text-xs">Distinct path to impact</span>
+                </label>
+                <input type="text" class="bh-gap-detail flex-1 p-2 border border-purple-200 rounded text-xs focus:outline-none bg-white" placeholder="Describe the gap or distinct path...">
+            </div>` : ''}
+        </div>`;
+        }
+
+        function addMechanism(btn) {
+            const list = btn.previousElementSibling;
+            const count = list.querySelectorAll('.mechanism-row').length + 1;
+            const temp = document.createElement('div');
+            temp.innerHTML = buildMechanism(count, isBackHalf());
+            list.appendChild(temp.firstElementChild);
+        }
+
+        // ── Drop Logic ──
+        function initDrop(btn) { dropTarget = btn.closest('.argument-block'); document.getElementById('drop-modal').classList.remove('hidden'); }
+        function cancelDrop() { dropTarget = null; document.getElementById('drop-modal').classList.add('hidden'); document.getElementById('drop-rationale').value = ''; }
+        function confirmDrop() {
+            if (!dropTarget) return;
+            const rationale = document.getElementById('drop-rationale').value.trim();
+            dropTarget.dataset.dropped = 'true';
+            dropTarget.dataset.dropRationale = rationale;
+            dropTarget.style.opacity = '0.4';
+            dropTarget.querySelector('.drop-overlay').classList.remove('hidden');
+            dropTarget.querySelector('.drop-reason-display').textContent = rationale;
+            cancelDrop();
+        }
+        document.getElementById('drop-rationale').addEventListener('input', function () {
+            document.getElementById('confirm-drop-btn').disabled = !this.value.trim();
+        });
+
+        // ── Timer ──
+        let timeLeft = 15 * 60, timerId = null;
+        function updateDisplay() {
+            const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const s = (timeLeft % 60).toString().padStart(2, '0');
+            const el = document.getElementById('timer');
+            el.textContent = `${m}:${s}`;
+            el.className = timeLeft <= 120 ? 'text-7xl font-mono font-bold text-red-600 tracking-wider animate-pulse'
+                : timeLeft <= 300 ? 'text-7xl font-mono font-bold text-orange-500 tracking-wider'
+                    : 'text-7xl font-mono font-bold text-blue-600 tracking-wider';
+        }
+        function startTimer() { if (timerId) return; timerId = setInterval(() => { timeLeft--; updateDisplay(); if (timeLeft <= 0) { clearInterval(timerId); timerId = null; alert('⏰ Prep time is over!'); } }, 1000); }
+        function pauseTimer() { clearInterval(timerId); timerId = null; }
+        function resetTimer() { pauseTimer(); timeLeft = 15 * 60; updateDisplay(); }
+
+        // ── Motion Type ──
+        const motionHints = {
+            'THR': '💡 Build a counterfactual world. What would have happened otherwise?',
+            'THW': '💡 You MUST provide a clear mechanism. How does this policy work step by step?',
+            'THBT': '💡 Should/Hypothetical – focus on normative arguments and principled reasoning.',
+            'THAS': '💡 Step into the actor\'s shoes. What are THEIR interests, incentives, and constraints?'
+        };
+        function showMotionTypeHint() { document.getElementById('motion-type-hint').textContent = motionHints[document.getElementById('motion-type').value] || ''; }
+        document.getElementById('motion-text').addEventListener('input', function () {
+            const text = this.value.trim().toUpperCase();
+            const sel = document.getElementById('motion-type');
+            for (const t of ['THAS', 'THBT', 'THW', 'THR']) { if (text.startsWith(t)) { sel.value = t; showMotionTypeHint(); return; } }
+        });
+
+        // ── Role Selector ──
+        function selectRole(btn, role) {
+            document.getElementById('selected-role').value = role;
+            document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('ring-2', 'ring-offset-2', 'ring-gray-800', 'scale-110', 'shadow-lg'));
+            btn.classList.add('ring-2', 'ring-offset-2', 'ring-gray-800', 'scale-110', 'shadow-lg');
+        }
+
+        // ── Dynamic Inputs ──
+        function addDefiningTerm() {
+            const c = document.getElementById('defining-terms-container');
+            const row = document.createElement('div');
+            row.className = 'defining-term-row flex gap-2 mb-2';
+            row.innerHTML = '<input type="text" placeholder="Term" class="term-key w-1/3 p-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-blue-400"><input type="text" placeholder="Operational definition" class="term-val flex-1 p-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-blue-400"><button onclick="this.parentElement.remove()" class="text-gray-300 hover:text-red-500 px-2"><i class="fas fa-times"></i></button>';
+            c.appendChild(row);
+        }
+        function addClash() {
+            const c = document.getElementById('clashes-container');
+            const d = document.createElement('div');
+            d.className = 'border border-gray-200 rounded-xl p-4 hover:border-orange-400 transition relative';
+            d.innerHTML = '<div class="flex items-center mb-2 justify-between"><div class="flex items-center"><input type="checkbox" class="w-4 h-4 text-orange-500 rounded mr-2" checked><input type="text" placeholder="Clash Name" class="font-bold text-gray-700 text-sm border-none focus:ring-0 p-0 w-32" value="New Clash"></div><button onclick="this.closest(\'div.border\').remove()" class="text-gray-300 hover:text-red-500"><i class="fas fa-times"></i></button></div><p class="text-xs text-gray-400 mb-2">"What\'s the core conflict?"</p><input type="text" placeholder="Describe..." class="w-full p-2 border border-gray-200 rounded text-sm focus:outline-none focus:ring-1 focus:ring-orange-400">';
+            c.appendChild(d);
+        }
+        function addContention() {
+            const c = document.getElementById('contentions-container');
+            const n = c.querySelectorAll('.contention-card').length + 1;
+            const d = document.createElement('div');
+            d.className = 'contention-card bg-green-50 border border-green-200 rounded-xl p-5 mb-4';
+            d.innerHTML = `<div class="flex justify-between items-start mb-3"><span class="text-xs font-bold text-green-600 uppercase">Contention ${n}</span><button onclick="removeContention(this)" class="text-gray-300 hover:text-red-500 delete-contention-btn"><i class="fas fa-trash"></i></button></div><div class="mb-3"><label class="block text-xs font-bold text-gray-500 mb-1 uppercase">Goal</label><textarea rows="2" class="contention-goal w-full p-3 border border-green-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-400 resize-none bg-white" placeholder="What does this argument achieve?"></textarea></div><div><label class="block text-xs font-bold text-gray-500 mb-1 uppercase">Comparative Positioning</label><select class="contention-positioning w-full p-3 border border-green-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-400 bg-white"><option value="">Select positioning...</option><option value="undermines_mechanism">Undermines their mechanism</option><option value="outweighs_impact">Outweighs their impact</option><option value="reframes_characterization">Reframes their characterization</option><option value="fills_gap">Fills a gap they ignore</option><option value="independent_reason">Provides an independent reason to vote</option></select></div>`;
+            c.appendChild(d);
+        }
+        function removeContention(btn) { btn.closest('.contention-card').remove(); }
+
+        // ── Live Gate Validation ──
+        document.addEventListener('input', updateGateButtons);
+        document.addEventListener('change', updateGateButtons);
+
+        // ── AI Coach Logic ──
+        async function askAICoach(btn) {
+            const block = btn.closest('.argument-block');
+            const contGoal = block.querySelector('p.font-bold.text-gray-800').textContent.trim();
+            const motionText = document.getElementById('motion-text').value.trim();
+            const scope = document.getElementById('debate-scope').value.trim();
+
+            // Gather mechanisms & weighing
+            const mechs = [];
+            const weighingLayers = [];
+            block.querySelectorAll('.mechanism-row').forEach((row, i) => {
+                const prob = row.querySelector('.mech-problem').value;
+                const rc = row.querySelector('.mech-rootcause').value;
+                const mech = row.querySelector('.mech-mechanism').value;
+                const imp = row.querySelector('.mech-impact').value;
+                const wei = row.querySelector('.mech-weighing').value;
+
+                if (mech) mechs.push({ layer_sequence: i + 1, mechanism_type: "Logical Link", explanation: `Problem: ${prob}, Root: ${rc}, Mech: ${mech}, Impact: ${imp}` });
+                if (wei) weighingLayers.push({ metric_type: "Comparative", target: "General", explanation: wei });
+            });
+
+            // Collect opponents from Phase 2
+            const oppCase = document.getElementById('opp-best-case').value.trim();
+            const diagPOI = document.getElementById('diagonal-poi').value.trim();
+            const rebuttals = [];
+            if (oppCase) rebuttals.push({ target_team: "Opp", charitable_reading: oppCase, refutation: diagPOI, is_mitigation: false });
+
+            const payload = {
+                motion_text: motionText,
+                argument: {
+                    label: contGoal || "Unlabeled Contention",
+                    characterization: scope || "No specific characterization",
+                    problem_root: "Derived from mechanisms",
+                    impact_description: "Derived from mechanisms"
+                },
+                mechanisms: mechs,
+                weighing: weighingLayers,
+                rebuttals: rebuttals
+            };
+
+            // UI Loading State
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Analyzing...';
+            btn.disabled = true;
+            btn.classList.add('opacity-70');
+
+            try {
+                const response = await fetch('/api/prep/evaluate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+
+                if (data.error) throw new Error(data.error);
+                const fb = data.feedback || data;
+
+                // Render
+                const container = block.querySelector('.ai-feedback-container');
+                container.classList.remove('hidden');
+                container.querySelector('.ai-score-badge').textContent = `Score: ${fb.plausibility_score}/1.0`;
+                container.querySelector('.ai-burdens').textContent = fb.missing_burdens_of_proof ? fb.missing_burdens_of_proof.join(", ") : "None";
+                container.querySelector('.ai-mechanism').textContent = fb.mechanism_critique;
+                container.querySelector('.ai-weighing').textContent = fb.weighing_effectiveness;
+                container.querySelector('.ai-rebuttal').textContent = fb.rebuttal_gaps;
+                container.querySelector('.ai-action').textContent = fb.coach_action_item;
+
+            } catch (e) {
+                alert("Coach disconnected: " + e.message);
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                btn.classList.remove('opacity-70');
+            }
+        }
+
+        // ── Evidence Search Panel ──
+        function toggleEvidencePanel() {
+            const panel = document.getElementById('evidence-panel');
+            const toggleBtn = document.getElementById('toggle-evidence-btn');
+            const mainArea = document.getElementById('main-prep-area');
+
+            if (panel.classList.contains('translate-x-[110%]')) {
+                panel.classList.remove('translate-x-[110%]');
+                toggleBtn.classList.add('translate-x-full');
+                if (window.innerWidth > 1280) mainArea.classList.add('pr-80');
+            } else {
+                panel.classList.add('translate-x-[110%]');
+                toggleBtn.classList.remove('translate-x-full');
+                mainArea.classList.remove('pr-80');
+            }
+        }
+
+        async function prepSearchEvidence() {
+            const query = document.getElementById('evidence-search-input').value.trim();
+            if (!query) return;
+
+            const btn = document.getElementById('evidence-search-btn');
+            const container = document.getElementById('evidence-results');
+
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            btn.disabled = true;
+
+            container.innerHTML = `
+            <div class="flex flex-col items-center justify-center h-full text-blue-500">
+                <i class="fas fa-circle-notch fa-spin text-3xl mb-3"></i>
+                <p class="text-sm font-bold">Scraping the web and distilling facts...</p>
+            </div>
+        `;
+
+            try {
+                const response = await fetch('/api/evidence/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await response.json();
+                if (data.error) throw new Error(data.error);
+
+                container.innerHTML = '';
+
+                data.cards.forEach(card => {
+                    const cardDiv = document.createElement('div');
+                    cardDiv.className = "bg-white border border-gray-200 shadow-sm rounded-lg p-3 text-xs";
+
+                    cardDiv.innerHTML = `
+                    <div class="mb-2 pb-2 border-b border-gray-100">
+                        <strong class="text-blue-800 block mb-1">Claim:</strong>
+                        <span class="text-gray-800">${card.claim}</span>
+                    </div>
+                    <div class="mb-2 pb-2 border-b border-gray-100">
+                        <strong class="text-orange-800 block mb-1">Warrant/Stats:</strong>
+                        <span class="text-gray-700">${card.warrant}</span>
+                    </div>
+                    <div class="mb-2">
+                        <strong class="text-green-800 block mb-1">Impact:</strong>
+                        <span class="text-gray-700">${card.impact}</span>
+                    </div>
+                    <div class="text-[10px] text-gray-400 mt-2 break-all">
+                        <i class="fas fa-link mr-1"></i>${card.citation}
+                    </div>
+                    <button onclick="navigator.clipboard.writeText('Claim: ${card.claim.replace(/'/g, "\\'")}\\nWarrant: ${card.warrant.replace(/'/g, "\\'")}\\nImpact: ${card.impact.replace(/'/g, "\\'")}')" class="mt-2 w-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold py-1.5 rounded transition flex justify-center items-center">
+                        <i class="fas fa-copy mr-1"></i> Copy Card
+                    </button>
+                `;
+                    container.appendChild(cardDiv);
+                });
+
+            } catch (e) {
+                container.innerHTML = `<div class="text-red-500 text-sm p-4 text-center"><i class="fas fa-exclamation-triangle block text-2xl mb-2"></i> ${e.message}</div>`;
+            } finally {
+                btn.innerHTML = '<i class="fas fa-search"></i>';
+                btn.disabled = false;
+            }
+        }
+
+        // ── Export Logic ──
+        function exportToSpeech() {
+            const meta = window._motionMeta || {};
+            const terms = [];
+            document.querySelectorAll('.defining-term-row').forEach(r => {
+                const k = r.querySelector('.term-key').value.trim();
+                const v = r.querySelector('.term-val').value.trim();
+                if (k) terms.push({ term: k, definition: v });
+            });
+            const targets = [...document.querySelectorAll('.target-check:checked')].map(c => c.value);
+            const contentions = [];
+            document.querySelectorAll('.contention-card').forEach(c => {
+                contentions.push({ goal: c.querySelector('.contention-goal').value, positioning: c.querySelector('.contention-positioning').value });
+            });
+            const args = [];
+            document.querySelectorAll('.argument-block').forEach(block => {
+                const mechs = [];
+                block.querySelectorAll('.mechanism-row').forEach(row => {
+                    mechs.push({
+                        problem: (row.querySelector('.mech-problem') || {}).value || '',
+                        rootCause: (row.querySelector('.mech-rootcause') || {}).value || '',
+                        mechanism: (row.querySelector('.mech-mechanism') || {}).value || '',
+                        impact: (row.querySelector('.mech-impact') || {}).value || '',
+                        weighing: (row.querySelector('.mech-weighing') || {}).value || '',
+                        backHalfGap: row.querySelector('.bh-gap')?.checked || false,
+                        backHalfDistinct: row.querySelector('.bh-distinct')?.checked || false,
+                        gapDetail: (row.querySelector('.bh-gap-detail') || {}).value || ''
+                    });
+                });
+                args.push({ dropped: block.dataset.dropped === 'true', dropRationale: block.dataset.dropRationale || '', mechanisms: mechs });
+            });
+            const data = {
+                motionText: document.getElementById('motion-text').value,
+                motionType: document.getElementById('motion-type').value,
+                keywords: document.getElementById('keywords').value,
+                debateScope: document.getElementById('debate-scope').value,
+                definingTerms: terms,
+                infoSlide: meta.infoSlide || '', motionCategory: meta.category || '', motionYear: meta.year || '', motionCompetition: meta.competition || '',
+                bigPicture: { why: document.getElementById('big-picture-why').value, problem: document.getElementById('big-picture-problem').value },
+                oppCase: document.getElementById('opp-best-case').value,
+                diagonalPOI: document.getElementById('diagonal-poi').value,
+                targets: targets,
+                contentions: contentions,
+                arguments: args
+            };
+            localStorage.setItem('debatePrepData', JSON.stringify(data));
+            const role = document.getElementById('selected-role').value || 'PM';
+            window.location.href = '/speech/' + role + '?autoImport=true';
+        }
+
+        // ── Auto-load Motion from Generator ──
+        document.addEventListener('DOMContentLoaded', () => {
+            const raw = localStorage.getItem('motionForPrep');
+            if (!raw) return;
+            const m = JSON.parse(raw);
+            localStorage.removeItem('motionForPrep');
+            const motionBox = document.getElementById('motion-text');
+            if (motionBox && m.text) { motionBox.value = m.text; motionBox.dispatchEvent(new Event('input')); }
+            window._motionMeta = { infoSlide: m.infoSlide || '', category: m.category || '', year: m.year || '', competition: m.competition || '', difficulty: m.difficulty || '' };
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-xl shadow-2xl z-50 font-bold text-sm flex items-center gap-2 animate-bounce';
+            toast.innerHTML = '<i class="fas fa-check-circle"></i> Motion loaded from generator!';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+            updateGateButtons();
+        });
+
+        // Init
+        updateGateButtons();
+    </script>
+    {% endblock %}

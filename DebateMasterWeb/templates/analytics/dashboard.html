@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Include Chart.js from CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    <div class="flex justify-between items-end mb-8 border-b pb-4">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">Longitudinal Analytics Dashboard</h1>
+            <p class="text-gray-500 mt-1">Identify plateaus, leaps, and systemic weaknesses.</p>
+        </div>
+        <div class="flex gap-4">
+            <button onclick="exportAnalytics()"
+                class="bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 font-bold px-4 py-2 rounded-lg transition h-fit self-center flex items-center shadow-sm">
+                <i class="fas fa-file-export mr-2"></i>Export JSON
+            </button>
+            <div class="text-right">
+                <div class="text-xs text-gray-500 font-bold uppercase">Total Rounds</div>
+                <div class="text-2xl font-black text-indigo-600">42</div>
+            </div>
+            <div class="text-right pl-4 border-l">
+                <div class="text-xs text-gray-500 font-bold uppercase">Global Win Rate</div>
+                <div class="text-2xl font-black text-emerald-600">68%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+
+        <!-- Speaker Points Timeline (2 Columns) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-bold text-gray-800 uppercase tracking-wide text-sm"><i
+                        class="fas fa-chart-area mr-2 text-indigo-500"></i>Speaker Points Timeline</h3>
+                <span class="text-xs font-bold bg-indigo-50 text-indigo-600 px-2 py-1 rounded">Last 20 Rounds</span>
+            </div>
+            <div class="relative h-64 w-full">
+                <canvas id="speaksChart"></canvas>
+            </div>
+            <div class="mt-4 pt-4 border-t flex justify-between text-xs text-gray-500">
+                <span><i class="fas fa-arrow-down text-red-400 mr-1"></i>Plateau Detected: Rounds 5-12</span>
+                <span><i class="fas fa-arrow-up text-green-500 mr-1"></i>Recent Leap: +1.2 avg</span>
+            </div>
+        </div>
+
+        <!-- Categorized Weaknesses (1 Column) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col">
+            <h3 class="font-bold text-gray-800 uppercase tracking-wide text-sm mb-6"><i
+                    class="fas fa-stethoscope mr-2 text-rose-500"></i>Categorized Weaknesses</h3>
+
+            <div class="flex-grow space-y-4">
+                <!-- Weakness 1 -->
+                <div class="p-3 bg-rose-50 rounded-lg border border-rose-100">
+                    <div class="flex justify-between items-start mb-1">
+                        <span class="font-bold text-rose-800 text-sm">Prep-Time Preemptiveness</span>
+                        <span class="bg-rose-200 text-rose-800 text-[0.6rem] px-2 py-0.5 rounded font-bold">HIGH
+                            SEVERITY</span>
+                    </div>
+                    <p class="text-xs text-rose-600">Diagnosis: Frequent losses noted after opposing rebuttals begin.
+                        Counterfactuals are lacking structural integrity.</p>
+                </div>
+
+                <!-- Weakness 2 -->
+                <div class="p-3 bg-amber-50 rounded-lg border border-amber-100">
+                    <div class="flex justify-between items-start mb-1">
+                        <span class="font-bold text-amber-800 text-sm">Diagonal Engagement (CO)</span>
+                        <span
+                            class="bg-amber-200 text-amber-800 text-[0.6rem] px-2 py-0.5 rounded font-bold">MODERATE</span>
+                    </div>
+                    <p class="text-xs text-amber-600">Diagnosis: Significant point drops when tasked with refuting CG
+                        extensions directly.</p>
+                </div>
+
+                <!-- Weakness 3 -->
+                <div class="p-3 bg-blue-50 rounded-lg border border-blue-100">
+                    <div class="flex justify-between items-start mb-1">
+                        <span class="font-bold text-blue-800 text-sm">Econ Deep Dive</span>
+                        <span
+                            class="bg-blue-200 text-blue-800 text-[0.6rem] px-2 py-0.5 rounded font-bold">FLAGGED</span>
+                    </div>
+                    <p class="text-xs text-blue-600">Recommendation: Review Matter Bank entries relating to Central Bank
+                        incentives.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Matrix -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+        <!-- Position Win Rate Heatmap -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <h3 class="font-bold text-gray-800 uppercase tracking-wide text-sm mb-6"><i
+                    class="fas fa-chess-board mr-2 text-emerald-500"></i>Performance by Position Matrix</h3>
+
+            <div class="grid grid-cols-2 gap-4">
+                <!-- OG -->
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-black text-blue-800">OG</span>
+                        <span class="text-xs text-blue-600 font-bold bg-blue-100 px-2 rounded">Avg 78.5</span>
+                    </div>
+                    <div class="w-full bg-blue-200 rounded-full h-1.5 mb-1">
+                        <div class="bg-blue-500 h-1.5 rounded-full" style="width: 82%"></div>
+                    </div>
+                    <span class="text-xs text-gray-500">82% Top Half Finish</span>
+                </div>
+                <!-- OO -->
+                <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-black text-red-800">OO</span>
+                        <span class="text-xs text-red-600 font-bold bg-red-100 px-2 rounded">Avg 79.1</span>
+                    </div>
+                    <div class="w-full bg-red-200 rounded-full h-1.5 mb-1">
+                        <div class="bg-red-500 h-1.5 rounded-full" style="width: 90%"></div>
+                    </div>
+                    <span class="text-xs text-gray-500">90% Top Half Finish</span>
+                </div>
+                <!-- CG -->
+                <div class="bg-cyan-50 border-l-4 border-cyan-500 p-4 rounded">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-black text-cyan-800">CG</span>
+                        <span class="text-xs text-cyan-600 font-bold bg-cyan-100 px-2 rounded">Avg 76.2</span>
+                    </div>
+                    <div class="w-full bg-cyan-200 rounded-full h-1.5 mb-1">
+                        <div class="bg-cyan-500 h-1.5 rounded-full" style="width: 45%"></div>
+                    </div>
+                    <span class="text-xs text-gray-500 font-bold text-rose-500">45% Top Half Finish</span>
+                </div>
+                <!-- CO -->
+                <div class="bg-orange-50 border-l-4 border-orange-500 p-4 rounded">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-black text-orange-800">CO</span>
+                        <span class="text-xs text-orange-600 font-bold bg-orange-100 px-2 rounded">Avg 77.0</span>
+                    </div>
+                    <div class="w-full bg-orange-200 rounded-full h-1.5 mb-1">
+                        <div class="bg-orange-500 h-1.5 rounded-full" style="width: 55%"></div>
+                    </div>
+                    <span class="text-xs text-gray-500">55% Top Half Finish</span>
+                </div>
+            </div>
+            <div class="mt-4 text-xs text-gray-500 text-center italic">
+                System Alert: Significant drop-off in Closing Half performance identified.
+            </div>
+        </div>
+
+        <!-- Thematic Radar Chart -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <h3 class="font-bold text-gray-800 uppercase tracking-wide text-sm mb-6"><i
+                    class="fas fa-radar mr-2 text-purple-500"></i>Domain Expertise (Theme Radar)</h3>
+            <div class="relative h-48 w-full flex justify-center">
+                <canvas id="radarChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Speaker Points Line Chart (Mock Data reflecting plateaus and leaps)
+        const ctxLine = document.getElementById('speaksChart').getContext('2d');
+        new Chart(ctxLine, {
+            type: 'line',
+            data: {
+                labels: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11', 'R12', 'R13', 'R14', 'R15'],
+                datasets: [{
+                    label: 'Speaker Points',
+                    data: [75, 75.5, 76, 75.5, 76, 76, 76.5, 76, 76, 76.5, 76, 76, 78, 79, 79.5], // Shows plateau then a leap
+                    borderColor: '#4f46e5', // Indigo 600
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.3,
+                    fill: true,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#4f46e5',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        min: 70, max: 85,
+                        grid: { borderDash: [5, 5], color: '#f1f5f9' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // Theme Radar Chart
+        const ctxRadar = document.getElementById('radarChart').getContext('2d');
+        new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+                labels: ['Social Justice', 'Deep Economics', 'Int. Relations', 'Art & Culture', 'Technology', 'Criminal Justice'],
+                datasets: [{
+                    label: 'Win Rate %',
+                    data: [85, 20, 65, 90, 75, 80],
+                    backgroundColor: 'rgba(168, 85, 247, 0.2)', // Purple
+                    borderColor: '#a855f7',
+                    pointBackgroundColor: '#a855f7',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#a855f7',
+                    borderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    r: {
+                        min: 0,
+                        max: 100,
+                        ticks: { display: false },
+                        grid: { color: '#f1f5f9' },
+                        angleLines: { color: '#f1f5f9' },
+                        pointLabels: {
+                            font: { size: 10, weight: 'bold' },
+                            color: '#64748b'
+                        }
+                    }
+                }
+            }
+        });
+    });
+
+    function exportAnalytics() {
+        const analyticsData = {
+            total_rounds: 42,
+            global_win_rate: 0.68,
+            speaker_points_timeline: [75, 75.5, 76, 75.5, 76, 76, 76.5, 76, 76, 76.5, 76, 76, 78, 79, 79.5],
+            categorized_weaknesses: [
+                { category: "Prep-Time Preemptiveness", severity: "HIGH", note: "Frequent losses noted after opposing rebuttals begin." },
+                { category: "Diagonal Engagement (CO)", severity: "MODERATE", note: "Significant point drops when tasked with refuting CG extensions directly." },
+                { category: "Econ Deep Dive", severity: "FLAGGED", note: "Review Matter Bank entries relating to Central Bank incentives." }
+            ],
+            position_win_rates: {
+                OG: { avg_points: 78.5, top_half_finish: 0.82 },
+                OO: { avg_points: 79.1, top_half_finish: 0.90 },
+                CG: { avg_points: 76.2, top_half_finish: 0.45 },
+                CO: { avg_points: 77.0, top_half_finish: 0.55 }
+            },
+            theme_win_rates: {
+                "Social Justice": 0.85,
+                "Deep Economics": 0.20,
+                "Int. Relations": 0.65,
+                "Art & Culture": 0.90,
+                "Technology": 0.75,
+                "Criminal Justice": 0.80
+            }
+        };
+
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(analyticsData, null, 2));
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", "DebateMaster_Analytics_Export.json");
+        document.body.appendChild(downloadAnchorNode);
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+    }
+</script>
+{% endblock %}

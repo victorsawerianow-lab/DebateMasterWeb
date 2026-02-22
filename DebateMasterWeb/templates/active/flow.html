@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-full mx-auto h-[calc(100vh-8rem)] flex flex-col px-4">
+    <div class="flex justify-between items-center mb-4 shrink-0">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">Digital Flow</h1>
+            <div class="text-sm text-gray-500">Track the round in real-time. Use <kbd
+                    class="bg-gray-200 px-1 rounded font-mono text-xs">Alt</kbd> + <kbd
+                    class="bg-gray-200 px-1 rounded font-mono text-xs">1-4</kbd> to quick-add cards.</div>
+        </div>
+        <div class="flex gap-2">
+            <button onclick="exportFlowData()"
+                class="text-sm text-indigo-600 hover:text-indigo-800 font-bold bg-indigo-50 px-4 py-2 rounded-lg transition"><i
+                    class="fas fa-download mr-1"></i>Export JSON</button>
+            <button onclick="clearFlow()"
+                class="text-sm text-red-500 hover:text-red-700 font-bold bg-red-50 px-4 py-2 rounded-lg transition"><i
+                    class="fas fa-trash-alt mr-1"></i>Clear Board</button>
+        </div>
+    </div>
+
+    <!-- The Grid (Horizontal Scroll) -->
+    <div class="flex-grow flex gap-4 overflow-x-auto pb-4 custom-scrollbar" id="flow-board">
+
+        <!-- Column 1: OG -->
+        <div class="flex-shrink-0 w-80 flex flex-col h-full bg-blue-50/50 rounded-xl border border-blue-200 shadow-sm"
+            data-col="1">
+            <div
+                class="bg-blue-600 text-white font-bold text-center py-2 rounded-t-xl shrink-0 flex justify-between items-center px-3">
+                <span>1. Opening Government <span class="text-xs font-normal opacity-75">(OG)</span></span>
+                <button onclick="addCard(1)"
+                    class="hover:bg-blue-500 rounded-full w-6 h-6 flex items-center justify-center transition"
+                    title="Add Card (Alt+1)"><i class="fas fa-plus text-xs"></i></button>
+            </div>
+            <div class="flex-grow overflow-y-auto p-2 space-y-3 custom-scrollbar dropzone" ondragover="allowDrop(event)"
+                ondrop="drop(event, this)">
+                <!-- Cards go here -->
+            </div>
+        </div>
+
+        <!-- Column 2: OO -->
+        <div class="flex-shrink-0 w-80 flex flex-col h-full bg-red-50/50 rounded-xl border border-red-200 shadow-sm"
+            data-col="2">
+            <div
+                class="bg-red-600 text-white font-bold text-center py-2 rounded-t-xl shrink-0 flex justify-between items-center px-3">
+                <span>2. Opening Opposition <span class="text-xs font-normal opacity-75">(OO)</span></span>
+                <button onclick="addCard(2)"
+                    class="hover:bg-red-500 rounded-full w-6 h-6 flex items-center justify-center transition"
+                    title="Add Card (Alt+2)"><i class="fas fa-plus text-xs"></i></button>
+            </div>
+            <div class="flex-grow overflow-y-auto p-2 space-y-3 custom-scrollbar dropzone" ondragover="allowDrop(event)"
+                ondrop="drop(event, this)"></div>
+        </div>
+
+        <!-- Column 3: CG -->
+        <div class="flex-shrink-0 w-80 flex flex-col h-full bg-cyan-50/50 rounded-xl border border-cyan-200 shadow-sm"
+            data-col="3">
+            <div
+                class="bg-cyan-600 text-white font-bold text-center py-2 rounded-t-xl shrink-0 flex justify-between items-center px-3">
+                <span>3. Closing Government <span class="text-xs font-normal opacity-75">(CG)</span></span>
+                <button onclick="addCard(3)"
+                    class="hover:bg-cyan-500 rounded-full w-6 h-6 flex items-center justify-center transition"
+                    title="Add Card (Alt+3)"><i class="fas fa-plus text-xs"></i></button>
+            </div>
+            <div class="flex-grow overflow-y-auto p-2 space-y-3 custom-scrollbar dropzone" ondragover="allowDrop(event)"
+                ondrop="drop(event, this)"></div>
+        </div>
+
+        <!-- Column 4: CO -->
+        <div class="flex-shrink-0 w-80 flex flex-col h-full bg-orange-50/50 rounded-xl border border-orange-200 shadow-sm"
+            data-col="4">
+            <div
+                class="bg-orange-600 text-white font-bold text-center py-2 rounded-t-xl shrink-0 flex justify-between items-center px-3">
+                <span>4. Closing Opposition <span class="text-xs font-normal opacity-75">(CO)</span></span>
+                <button onclick="addCard(4)"
+                    class="hover:bg-orange-500 rounded-full w-6 h-6 flex items-center justify-center transition"
+                    title="Add Card (Alt+4)"><i class="fas fa-plus text-xs"></i></button>
+            </div>
+            <div class="flex-grow overflow-y-auto p-2 space-y-3 custom-scrollbar dropzone" ondragover="allowDrop(event)"
+                ondrop="drop(event, this)"></div>
+        </div>
+
+    </div>
+
+    <!-- Weighing Bucket -->
+    <div
+        class="mt-4 bg-gray-900 border border-gray-700 rounded-xl shadow-2xl h-48 shrink-0 flex flex-col overflow-hidden relative">
+        <div
+            class="bg-gray-800 text-gray-200 px-4 py-2 text-sm font-bold flex justify-between items-center border-b border-gray-700">
+            <span><i class="fas fa-balance-scale mr-2 text-yellow-500"></i>Weighing Bucket</span>
+            <span class="text-xs font-normal text-gray-400">Drag winning arguments here to assemble your final
+                weigh-up</span>
+        </div>
+        <div class="flex-grow flex p-3 gap-3 overflow-x-auto custom-scrollbar dropzone bucket-zone" id="weighing-bucket"
+            ondragover="allowDrop(event)" ondrop="dropToBucket(event, this)">
+            <div
+                class="flex-shrink-0 w-72 h-full border-2 border-dashed border-gray-600 rounded-lg flex items-center justify-center text-gray-500 pointer-events-none empty-state">
+                <span class="text-sm">Drop cards here</span>
+            </div>
+            <!-- Duplicated cards go here -->
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Base Custom Scrollbar */
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+        height: 8px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+    /* Base Card transition */
+    .flow-card {
+        transition: box-shadow 0.2s, transform 0.1s;
+    }
+
+    .flow-card.dragging {
+        opacity: 0.5;
+        transform: scale(0.95);
+    }
+
+    /* Color Palettes */
+    .flow-card.color-default {
+        background-color: #ffffff;
+        border-color: #e2e8f0;
+    }
+
+    .flow-card.color-winning {
+        background-color: #f0fdf4;
+        border-color: #86efac;
+        border-left-width: 4px;
+        border-left-color: #22c55e;
+    }
+
+    .flow-card.color-dropped {
+        background-color: #fef2f2;
+        border-color: #fca5a5;
+        opacity: 0.8;
+    }
+
+    .flow-card.color-dropped textarea {
+        text-decoration: line-through;
+        color: #991b1b;
+    }
+
+    .flow-card.color-clash {
+        background-color: #fefce8;
+        border-color: #fde047;
+        border-left-width: 4px;
+        border-left-color: #eab308;
+    }
+
+    .bucket-zone .empty-state {
+        transition: opacity 0.2s;
+    }
+
+    .bucket-zone.has-cards .empty-state {
+        display: none;
+    }
+</style>
+
+<script>
+    let cardCounter = 0;
+
+    // ── Generator ──
+    function createCardHTML(id, text = '', colorClass = 'color-default') {
+        return `
+            <div class="flow-card ${colorClass} bg-white border rounded-lg shadow-sm p-2 cursor-grab relative group" 
+                 draggable="true" 
+                 ondragstart="dragStart(event)" 
+                 ondragend="dragEnd(event)"
+                 id="card-${id}">
+                 
+                <!-- Color Handle & Controls -->
+                <div class="flex justify-between items-center mb-1 drag-handle opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div class="flex gap-1" onpointerdown="event.stopPropagation()">
+                        <button onclick="setCardColor('card-${id}', 'color-default')" class="w-3 h-3 rounded-full bg-gray-200 hover:scale-125 transition" title="Default"></button>
+                        <button onclick="setCardColor('card-${id}', 'color-winning')" class="w-3 h-3 rounded-full bg-green-400 hover:scale-125 transition" title="Winning"></button>
+                        <button onclick="setCardColor('card-${id}', 'color-clash')" class="w-3 h-3 rounded-full bg-yellow-400 hover:scale-125 transition" title="Clash"></button>
+                        <button onclick="setCardColor('card-${id}', 'color-dropped')" class="w-3 h-3 rounded-full bg-red-400 hover:scale-125 transition" title="Dropped"></button>
+                    </div>
+                    <button onclick="deleteCard('card-${id}')" class="text-gray-400 hover:text-red-500 text-xs" onpointerdown="event.stopPropagation()"><i class="fas fa-times"></i></button>
+                </div>
+
+                <!-- Text Area -->
+                <textarea class="w-full bg-transparent resize-none focus:outline-none text-sm min-h-[60px]" 
+                          placeholder="Type argument here..." 
+                          oninput="autoExpand(this)"
+                          onpointerdown="event.stopPropagation()">${text}</textarea>
+            </div>
+        `;
+    }
+
+    // ── Actions ──
+    function addCard(colIndex) {
+        cardCounter++;
+        const col = document.querySelector(`.flex-shrink-0[data-col="${colIndex}"] .dropzone`);
+        if (!col) return;
+
+        const cardWrapper = document.createElement('div');
+        cardWrapper.innerHTML = createCardHTML(cardCounter);
+        const card = cardWrapper.firstElementChild;
+
+        col.appendChild(card);
+        col.scrollTop = col.scrollHeight;
+
+        // Focus the new textarea
+        const textarea = card.querySelector('textarea');
+        textarea.focus();
+    }
+
+    function setCardColor(cardId, colorClass) {
+        const card = document.getElementById(cardId);
+        if (!card) return;
+        card.classList.remove('color-default', 'color-winning', 'color-dropped', 'color-clash');
+        card.classList.add(colorClass);
+    }
+
+    function deleteCard(cardId) {
+        const card = document.getElementById(cardId);
+        if (card) {
+            const parent = card.parentElement;
+            card.remove();
+            checkBucketState();
+        }
+    }
+
+    function clearFlow() {
+        if (confirm("Are you sure you want to clear the entire flow board? This cannot be undone.")) {
+            document.querySelectorAll('.dropzone').forEach(zone => {
+                if (!zone.classList.contains('bucket-zone')) {
+                    zone.innerHTML = '';
+                }
+            });
+            const bucket = document.getElementById('weighing-bucket');
+            Array.from(bucket.children).forEach(child => {
+                if (!child.classList.contains('empty-state')) child.remove();
+            });
+            checkBucketState();
+        }
+    }
+
+    function exportFlowData() {
+        const flowData = {};
+        for (let i = 1; i <= 4; i++) {
+            const col = document.querySelector(`.flex-shrink-0[data-col="${i}"] .dropzone`);
+            if (!col) continue;
+            const cards = [];
+            col.querySelectorAll('.flow-card').forEach(card => {
+                const txt = card.querySelector('textarea')?.value.trim();
+                let color = "default";
+                if (card.classList.contains("color-winning")) color = "winning";
+                if (card.classList.contains("color-dropped")) color = "dropped";
+                if (card.classList.contains("color-clash")) color = "clash";
+                if (txt) cards.push({ text: txt, status: color });
+            });
+            flowData[`column_${i}`] = cards;
+        }
+
+        const bucketCards = [];
+        document.querySelectorAll('#weighing-bucket .flow-card').forEach(card => {
+            const txt = card.querySelector('textarea')?.value.trim();
+            if (txt) bucketCards.push(txt);
+        });
+        flowData['weighing_bucket'] = bucketCards;
+
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(flowData, null, 2));
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", "DebateMaster_Flow_Export.json");
+        document.body.appendChild(downloadAnchorNode);
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+    }
+
+    function autoExpand(field) {
+        field.style.height = 'inherit';
+        const computed = window.getComputedStyle(field);
+        const height = parseInt(computed.getPropertyValue('border-top-width'), 10)
+            + parseInt(computed.getPropertyValue('padding-top'), 10)
+            + field.scrollHeight
+            + parseInt(computed.getPropertyValue('padding-bottom'), 10)
+            + parseInt(computed.getPropertyValue('border-bottom-width'), 10);
+        field.style.height = height + 'px';
+    }
+
+    // ── Drag & Drop ──
+    let draggedId = null;
+
+    function dragStart(ev) {
+        draggedId = ev.target.id;
+        ev.target.classList.add('dragging');
+        ev.dataTransfer.setData("text/plain", ev.target.id);
+        ev.dataTransfer.effectAllowed = "copyMove";
+    }
+
+    function dragEnd(ev) {
+        ev.target.classList.remove('dragging');
+        draggedId = null;
+    }
+
+    function allowDrop(ev) {
+        ev.preventDefault();
+        ev.dataTransfer.dropEffect = ev.currentTarget.classList.contains('bucket-zone') ? "copy" : "move";
+    }
+
+    function drop(ev, targetZone) {
+        ev.preventDefault();
+        const data = ev.dataTransfer.getData("text/plain");
+        const el = document.getElementById(data);
+        if (el && targetZone !== el.parentElement) {
+            // Reordering inside the same zone or moving laterally
+            targetZone.appendChild(el);
+        }
+    }
+
+    function dropToBucket(ev, bucketZone) {
+        ev.preventDefault();
+        const data = ev.dataTransfer.getData("text/plain");
+        const originalEl = document.getElementById(data);
+
+        if (!originalEl || originalEl.parentElement === bucketZone) return;
+
+        // Clone the card for the bucket
+        cardCounter++;
+        const textarea = originalEl.querySelector('textarea');
+        const textValue = textarea ? textarea.value : '';
+
+        // Find existing color
+        let colorClass = 'color-default';
+        ['color-winning', 'color-dropped', 'color-clash'].forEach(c => {
+            if (originalEl.classList.contains(c)) colorClass = c;
+        });
+
+        const cloneWrapper = document.createElement('div');
+        cloneWrapper.innerHTML = createCardHTML(cardCounter, textValue, colorClass);
+        const clone = cloneWrapper.firstElementChild;
+        clone.classList.add('flex-shrink-0', 'w-72', 'h-full', 'overflow-y-auto');
+
+        bucketZone.appendChild(clone);
+
+        // Ensure textarea height is adjusted in clone
+        setTimeout(() => {
+            const cloneTxt = clone.querySelector('textarea');
+            if (cloneTxt) autoExpand(cloneTxt);
+        }, 10);
+
+        checkBucketState();
+    }
+
+    function checkBucketState() {
+        const bucket = document.getElementById('weighing-bucket');
+        const cards = bucket.querySelectorAll('.flow-card');
+        if (cards.length > 0) {
+            bucket.classList.add('has-cards');
+        } else {
+            bucket.classList.remove('has-cards');
+        }
+    }
+
+    // ── Hotkeys ──
+    document.addEventListener('keydown', function (e) {
+        if (e.altKey && e.key >= '1' && e.key <= '4') {
+            e.preventDefault();
+            const col = parseInt(e.key);
+            addCard(col);
+        }
+    });
+
+</script>
+{% endblock %}

@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-8 px-4">
+    <!-- Header -->
+    <div class="text-center mb-10">
+        <h1 class="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-emerald-600 to-teal-600 mb-4">
+            The Matter Bank
+        </h1>
+        <p class="text-gray-600 text-lg max-w-2xl mx-auto">
+            Log structural incentives and external restrictions. Pure historical facts are only permitted as subordinate
+            evidence.
+        </p>
+    </div>
+
+    <!-- Alert / Blueprint Enforcement -->
+    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded mb-8">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <i class="fas fa-exclamation-triangle text-amber-500"></i>
+            </div>
+            <div class="ml-3">
+                <h3 class="text-sm font-medium text-amber-800">Pedagogical Constraint Active</h3>
+                <div class="mt-2 text-sm text-amber-700">
+                    <p>Do not log isolated trivia (e.g., "The GDP went down 4%"). You must log <strong>WHY</strong> the
+                        actor behaved that way based on their systemic incentives and barriers.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Form -->
+    <div class="bg-white shadow-xl rounded-2xl overflow-hidden border border-gray-100">
+        <div class="p-8">
+            <form id="matter-form" class="space-y-8">
+
+                <!-- Actor Entity -->
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 uppercase tracking-wide mb-2"><i
+                            class="fas fa-user-tie text-emerald-500 mr-2"></i>Actor Entity</label>
+                    <input type="text" id="actor" required
+                        class="w-full text-lg border-b-2 border-gray-200 focus:border-emerald-500 pb-2 focus:outline-none transition-colors"
+                        placeholder="e.g., Central Banks, Multinational Corporations, State-Owned Enterprises...">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Incentive Structures -->
+                    <div class="bg-emerald-50/50 p-6 rounded-xl border border-emerald-100">
+                        <label class="block text-sm font-bold text-gray-700 uppercase tracking-wide mb-2"><i
+                                class="fas fa-bullseye text-emerald-500 mr-2"></i>Primary Incentives</label>
+                        <p class="text-xs text-gray-500 mb-4">What fundamentally motivates this actor? (e.g. Electoral
+                            accountability, profit maximization)</p>
+
+                        <div id="incentives-list" class="space-y-3 mb-4">
+                            <!-- Dynamic inputs go here -->
+                        </div>
+                        <button type="button" onclick="addListItem('incentives-list', 'Incentive')"
+                            class="text-sm text-emerald-600 font-bold hover:text-emerald-800 transition"><i
+                                class="fas fa-plus mr-1"></i>Add Incentive</button>
+                    </div>
+
+                    <!-- External Restrictions -->
+                    <div class="bg-rose-50/50 p-6 rounded-xl border border-rose-100">
+                        <label class="block text-sm font-bold text-gray-700 uppercase tracking-wide mb-2"><i
+                                class="fas fa-lock text-rose-500 mr-2"></i>External Restrictions</label>
+                        <p class="text-xs text-gray-500 mb-4">What limits their behavior? (e.g. Regulatory capture,
+                            asymmetric information)</p>
+
+                        <div id="restrictions-list" class="space-y-3 mb-4">
+                            <!-- Dynamic inputs go here -->
+                        </div>
+                        <button type="button" onclick="addListItem('restrictions-list', 'Restriction')"
+                            class="text-sm text-rose-600 font-bold hover:text-rose-800 transition"><i
+                                class="fas fa-plus mr-1"></i>Add Restriction</button>
+                    </div>
+                </div>
+
+                <!-- Historical Manifestation (Evidence) -->
+                <div>
+                    <div class="flex justify-between items-end mb-2">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 uppercase tracking-wide"><i
+                                    class="fas fa-book-open text-blue-500 mr-2"></i>Historical Manifestation /
+                                Evidence</label>
+                            <p class="text-xs text-gray-500 mt-1">Provide the concrete factual evidence proving these
+                                incentives
+                                exist in reality.</p>
+                        </div>
+                        <button type="button" onclick="autoSearchEvidence(this)"
+                            class="text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 px-4 py-1.5 rounded-full transition shadow-sm flex items-center">
+                            <i class="fas fa-search-location mr-2"></i>Auto-Search Evidence
+                        </button>
+                    </div>
+
+                    <!-- Evidence Cards Container -->
+                    <div id="evidence-cards-container" class="hidden space-y-3 mb-3">
+                        <!-- AI Cards rendered here -->
+                    </div>
+
+                    <textarea id="evidence" rows="4"
+                        class="w-full border border-gray-200 rounded-lg p-4 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
+                        placeholder="e.g., The nationalization of banks in Mexico during the late 20th century proves that inexperienced regulatory regimes cannot restrict the intense profit incentives of bank insiders..."></textarea>
+                </div>
+
+                <!-- Submit -->
+                <div class="flex justify-end pt-4 border-t">
+                    <button type="button" onclick="submitMatter()"
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5"><i
+                            class="fas fa-save mr-2"></i>Log to Matter Bank</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"
+        class="fixed bottom-10 right-10 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-2xl opacity-0 transform translate-y-10 transition-all duration-300 z-50 pointer-events-none flex items-center gap-3">
+        <i class="fas fa-check-circle text-green-400"></i>
+        <span>Matter successfully logged!</span>
+    </div>
+
+</div>
+
+<script>
+    // Initialize with one of each
+    document.addEventListener('DOMContentLoaded', () => {
+        addListItem('incentives-list', 'Incentive');
+        addListItem('restrictions-list', 'Restriction');
+    });
+
+    function addListItem(containerId, placeholderName) {
+        const container = document.getElementById(containerId);
+        const div = document.createElement('div');
+        div.className = "flex items-center gap-2 group";
+        div.innerHTML = `
+            <input type="text" class="flex-grow bg-white border border-gray-200 rounded px-3 py-2 text-sm focus:outline-none focus:border-emerald-500" placeholder="${placeholderName} description...">
+            <button type="button" onclick="this.parentElement.remove()" class="text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition"><i class="fas fa-times"></i></button>
+        `;
+        container.appendChild(div);
+    }
+
+    async function submitMatter() {
+        const actor = document.getElementById('actor').value.trim();
+        const evidence = document.getElementById('evidence').value.trim();
+
+        if (!actor) {
+            alert("Actor Entity is required.");
+            return;
+        }
+
+        const collectValues = (containerId) => {
+            const inputs = document.getElementById(containerId).querySelectorAll('input');
+            return Array.from(inputs).map(inp => inp.value.trim()).filter(val => val !== '');
+        };
+
+        const incentives = collectValues('incentives-list');
+        const restrictions = collectValues('restrictions-list');
+
+        const payload = {
+            actor_entity: actor,
+            incentives: incentives,
+            restrictions: restrictions,
+            historical_evidence: evidence
+        };
+
+        try {
+            const response = await fetch('/matter', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                showToast();
+                document.getElementById('matter-form').reset();
+                // Reset dynamic lists
+                document.getElementById('incentives-list').innerHTML = '';
+                document.getElementById('restrictions-list').innerHTML = '';
+                addListItem('incentives-list', 'Incentive');
+                addListItem('restrictions-list', 'Restriction');
+            }
+        } catch (e) {
+            console.error("Error saving matter:", e);
+            alert("Failed to save matter.");
+        }
+    }
+
+    function showToast() {
+        const toast = document.getElementById('toast');
+        toast.classList.remove('opacity-0', 'translate-y-10');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        setTimeout(() => {
+            toast.classList.remove('opacity-100', 'translate-y-0');
+            toast.classList.add('opacity-0', 'translate-y-10');
+        }, 3000);
+    }
+
+    async function autoSearchEvidence(btn) {
+        const actor = document.getElementById('actor').value.trim();
+        if (!actor) {
+            alert("Please type an Actor Entity first before searching.");
+            return;
+        }
+
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Searching Web...';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch('/api/evidence/search', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: `historical examples of incentives and behavior for ${actor}` })
+            });
+
+            const data = await response.json();
+            if (data.error) throw new Error(data.error);
+
+            const container = document.getElementById('evidence-cards-container');
+            container.innerHTML = '';
+            container.classList.remove('hidden');
+
+            data.cards.forEach(card => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = "bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm flex gap-3";
+
+                const appendBtn = `<button onclick="appendEvidence(this)" class="shrink-0 text-blue-600 hover:text-white hover:bg-blue-600 border border-blue-600 rounded p-1 h-fit transition" title="Append to Textarea"><i class="fas fa-arrow-down"></i></button>`;
+
+                cardDiv.innerHTML = `
+                    <div class="flex-grow space-y-1">
+                        <p><strong class="text-blue-900">Claim:</strong> <span class="text-gray-800 evidence-claim">${card.claim}</span></p>
+                        <p><strong class="text-blue-900">Warrant:</strong> <span class="text-gray-700 evidence-warrant">${card.warrant}</span></p>
+                        <p><strong class="text-blue-900">Impact:</strong> <span class="text-gray-700 evidence-impact">${card.impact}</span></p>
+                        <p class="text-xs text-blue-500 mt-2"><i class="fas fa-link mr-1"></i>${card.citation}</p>
+                    </div>
+                    ${appendBtn}
+                `;
+                container.appendChild(cardDiv);
+            });
+
+        } catch (e) {
+            alert("Search failed: " + e.message);
+        } finally {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+    }
+
+    function appendEvidence(btn) {
+        const cardDiv = btn.closest('div');
+        const claim = cardDiv.querySelector('.evidence-claim').textContent;
+        const warrant = cardDiv.querySelector('.evidence-warrant').textContent;
+        const impact = cardDiv.querySelector('.evidence-impact').textContent;
+
+        const textarea = document.getElementById('evidence');
+        const appendText = `\n\n[Auto-Evidence]\nClaim: ${claim}\nWarrant: ${warrant}\nImpact: ${impact}`;
+        textarea.value = textarea.value + appendText;
+
+        // Visual feedback
+        btn.innerHTML = '<i class="fas fa-check"></i>';
+        btn.classList.add('bg-green-500', 'text-white', 'border-green-500');
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fas fa-arrow-down"></i>';
+            btn.classList.remove('bg-green-500', 'text-white', 'border-green-500');
+        }, 1500);
+    }
+</script>
+{% endblock %}

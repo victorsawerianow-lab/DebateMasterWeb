@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DebateMaster Web</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+    <style>
+        .debate-gradient {
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 min-h-screen font-sans text-gray-900">
+
+    <nav class="bg-white shadow-md">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <a href="/" class="text-xl font-bold text-blue-900 flex items-center gap-2">
+                    <i class="fas fa-gavel"></i> DebateMaster
+                </a>
+                <div class="flex gap-6">
+                    <a href="/prep" class="text-gray-600 hover:text-blue-700 font-medium">Prep Room</a>
+                    <a href="/flow" class="text-gray-600 hover:text-blue-700 font-medium"><i class="fas fa-stream"></i>
+                        Digital Flow</a>
+                    <a href="/matter" class="text-gray-600 hover:text-emerald-700 font-medium"><i
+                            class="fas fa-brain"></i> Matter Bank</a>
+                    <a href="/motions" class="text-gray-600 hover:text-blue-700 font-medium"><i
+                            class="fas fa-random"></i> Motions</a>
+                    <a href="/rounds" class="text-gray-600 hover:text-blue-700 font-medium"><i class="fas fa-table"></i>
+                        History</a>
+                    <a href="/dashboard" class="text-gray-600 hover:text-blue-700 font-medium"><i
+                            class="fas fa-chart-line"></i> Analytics</a>
+                    <a href="/import" class="text-gray-600 hover:text-blue-700 font-medium"><i
+                            class="fas fa-file-upload"></i> Import</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-gray-800 text-gray-300 py-6 mt-12">
+        <div class="container mx-auto px-4 text-center text-sm">
+            &copy; 2024 DebateMaster Web. Built for debaters.
+        </div>
+    </footer>
+
+
+    <script>
+        // Global Auto-resize for all textareas
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = (textarea.scrollHeight + 5) + 'px';
+        }
+        document.addEventListener('input', function (e) {
+            if (e.target.tagName.toLowerCase() === 'textarea') {
+                autoResize(e.target);
+            }
+        }, false);
+        
+        // Initial resize for loaded content
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.querySelectorAll('textarea').forEach(autoResize);
+            }, 100);
+        });
+    </script>
+</body>
+
+
+</html>

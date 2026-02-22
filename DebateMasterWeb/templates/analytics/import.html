@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-xl mx-auto bg-white p-8 rounded-xl shadow-md">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">Import Excel Data</h1>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 mb-6">
+        {% for message in messages %}
+        <p>{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <form action="/import" method="POST" enctype="multipart/form-data" class="space-y-6">
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">Select Import Type</label>
+            <div class="flex gap-4">
+                <label
+                    class="flex items-center space-x-2 cursor-pointer bg-gray-50 p-3 rounded hover:bg-gray-100 w-full">
+                    <input type="radio" name="type" value="rounds" checked class="text-blue-600">
+                    <div>
+                        <span class="block font-bold">Rounds Tracker</span>
+                        <span class="text-xs text-gray-500">"אקסל הסיבובים הגדול"</span>
+                    </div>
+                </label>
+                <label
+                    class="flex items-center space-x-2 cursor-pointer bg-gray-50 p-3 rounded hover:bg-gray-100 w-full">
+                    <input type="radio" name="type" value="judging" class="text-blue-600">
+                    <div>
+                        <span class="block font-bold">Judging Tracker</span>
+                        <span class="text-xs text-gray-500">"אקסל מעקב אישי"</span>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">Upload Excel File (.xlsx)</label>
+            <div class="flex items-center justify-center w-full">
+                <label
+                    class="flex flex-col w-full h-32 border-4 border-dashed hover:bg-gray-100 hover:border-gray-300 group">
+                    <div class="flex flex-col items-center justify-center pt-7">
+                        <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 group-hover:text-blue-500 mb-2"></i>
+                        <p class="pt-1 text-sm tracking-wider text-gray-400 group-hover:text-gray-600">Select a file</p>
+                    </div>
+                    <input type="file" name="file" class="opacity-0" accept=".xlsx" required />
+                </label>
+            </div>
+        </div>
+
+        <button type="submit"
+            class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition">
+            Start Import
+        </button>
+    </form>
+</div>
+{% endblock %}

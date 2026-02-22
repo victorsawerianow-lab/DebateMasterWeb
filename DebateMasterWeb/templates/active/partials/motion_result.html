@@ -1,0 +1,65 @@
+{% for motion in motions %}
+<div class="bg-gray-800 text-white p-8 rounded-2xl shadow-xl relative overflow-hidden mb-6 animate-fade-in-up"
+    style="animation-delay: {{ loop.index0 * 100 }}ms;">
+    <div class="absolute top-0 left-0 p-4 opacity-10">
+        <i class="fas fa-gavel text-8xl"></i>
+    </div>
+
+    <div class="relative z-10" dir="ltr">
+        <div class="flex flex-wrap items-center gap-2 mb-4 text-xs font-bold tracking-wider text-blue-300 uppercase">
+            <span>{{ motion.category }}</span>
+            {% if motion.year %}
+            <span>•</span> <span>{{ motion.year }}</span>
+            {% endif %}
+            {% if motion.competition %}
+            <span>•</span> <span>{{ motion.competition }}</span>
+            {% endif %}
+            {% if motion.difficulty %}
+            <span>•</span> <span>Diff: {{ motion.difficulty }}</span>
+            {% endif %}
+            {% if motion.language %}
+            <span>•</span> <span>{{ motion.language }}</span>
+            {% endif %}
+        </div>
+
+        {% if motion.info_slide %}
+        <div class="bg-gray-700/50 p-4 rounded-lg mb-6 border border-gray-600 text-gray-300 text-sm italic">
+            <strong class="text-white not-italic block mb-1">Info Slide:</strong>
+            {{ motion.info_slide }}
+        </div>
+        {% endif %}
+
+        <h2 class="text-2xl md:text-3xl font-serif font-bold leading-tight mb-6">
+            {{ motion.text }}
+        </h2>
+
+        <div class="flex justify-start">
+            <button onclick="startPrepWith(this)" data-motion="{{ motion.text }}"
+                data-info-slide="{{ motion.info_slide or '' }}" data-category="{{ motion.category or '' }}"
+                data-year="{{ motion.year or '' }}" data-competition="{{ motion.competition or '' }}"
+                data-difficulty="{{ motion.difficulty or '' }}"
+                class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-full font-bold shadow-lg flex items-center transition transform hover:scale-105 text-sm">
+                <i class="fas fa-stopwatch mr-2"></i> Start Prep
+            </button>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<style>
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in-up {
+        animation: fadeInUp 0.5s ease-out forwards;
+    }
+</style>

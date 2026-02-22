@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto" dir="rtl">
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">Motion Generator</h1>
+        <p class="text-gray-500">Generate motions from real competitions</p>
+    </div>
+
+    <!-- Generator Controls -->
+    <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200 mb-8">
+        <form hx-get="/motions/generate" hx-target="#motion-result" hx-indicator="#loading" class="space-y-6">
+
+            <!-- Row 1: Quantity -->
+            <div class="flex justify-start">
+                <div class="w-32">
+                    <label class="block text-xs text-gray-400 mb-1">Quantity</label>
+                    <input type="number" name="count" value="1" min="1" max="10"
+                        class="w-full p-2 border border-gray-300 rounded text-center focus:outline-none focus:border-blue-500">
+                </div>
+            </div>
+
+            <!-- Row 2: Competition & Topic -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Competition (Left in RTL, so Right in code? No, grid flows naturally) -->
+                <!-- Actually RTL means first col is right. Image shows Competition on Left? No, image has "Competition Name" in middle/left. 
+                      Let's stick to standard RTL grid order. -->
+
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Competition Name</label>
+                    <input type="text" name="competition" list="competitions-list"
+                        class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
+                        placeholder="Type to search...">
+                    <datalist id="competitions-list">
+                        {% for comp in competitions %}
+                        <option value="{{ comp }}">
+                            {% endfor %}
+                    </datalist>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1 text-blue-600 font-bold">Motion Topic</label>
+                    <select name="category"
+                        class="w-full p-2 border border-blue-500 rounded text-gray-600 focus:outline-none bg-white">
+                        <option value="">Choose Topic</option>
+                        <option value="אתיקה רפואית">אתיקה רפואית</option>
+                        <option value="ביטחון">ביטחון</option>
+                        <option value="דת">דת</option>
+                        <option value="החוויה האנושית">החוויה האנושית</option>
+                        <option value="חו&quot;ל">חו"ל</option>
+                        <option value="חינוך">חינוך</option>
+                        <option value="יחסים בינאישיים">יחסים בינאישיים</option>
+                        <option value="יחסים בינלאומיים">יחסים בינלאומיים</option>
+                        <option value="ישראל">ישראל</option>
+                        <option value="כלכלה">כלכלה</option>
+                        <option value="להט&quot;ב+">להט"ב+</option>
+                        <option value="מדיה">מדיה</option>
+                        <option value="מדיניות חברתית">מדיניות חברתית</option>
+                        <option value="מדע וטכנולוגיה">מדע וטכנולוגיה</option>
+                        <option value="מוסר">מוסר</option>
+                        <option value="משפחה">משפחה</option>
+                        <option value="משפט וצדק">משפט וצדק</option>
+                        <option value="נונסנס">נונסנס</option>
+                        <option value="נרטיב">נרטיב</option>
+                        <option value="סביבה">סביבה</option>
+                        <option value="פוליטיקה">פוליטיקה</option>
+                        <option value="פמיניזם">פמיניזם</option>
+                        <option value="קהילות מיעוט">קהילות מיעוט</option>
+                        <option value="שיטת הממשל">שיטת הממשל</option>
+                        <option value="תכנון עירוני">תכנון עירוני</option>
+                        <option value="תנועות חברתיות">תנועות חברתיות</option>
+                        <option value="תרבות וספורט">תרבות וספורט</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Row 3: Year Range & Language & Search -->
+            <div class="flex flex-col md:flex-row gap-4 items-end">
+
+                <!-- Range Slider -->
+                <div class="flex-1 w-full">
+                    <label class="block text-xs text-gray-500 mb-2 text-center" id="year-label">Year Range: 2000 -
+                        2026</label>
+                    <div class="px-2">
+                        <input type="range" name="start_year" min="2000" max="2026" value="2000"
+                            class="w-full h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer"
+                            oninput="updateYear(this.value)">
+                    </div>
+                    <input type="hidden" name="end_year" value="2026">
+                </div>
+
+                <!-- Language -->
+                <div class="w-full md:w-40">
+                    <label class="block text-xs text-gray-400 mb-1">Language</label>
+                    <select name="language" class="w-full p-2 border border-gray-300 rounded focus:outline-none">
+                        <option value="">Any</option>
+                        <option value="Hebrew">Hebrew</option>
+                        <option value="English">English</option>
+                    </select>
+                </div>
+
+                <!-- Search -->
+                <div class="w-full md:w-64">
+                    <label class="block text-xs text-gray-400 mb-1">Search words in motion</label>
+                    <input type="text" name="query"
+                        class="w-full p-2 border border-gray-300 rounded focus:outline-none">
+                </div>
+            </div>
+
+            <button type="submit"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded shadow-lg transition flex items-center justify-center gap-2">
+                <i class="fas fa-random"></i> Generate Motion
+            </button>
+        </form>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" class="htmx-indicator flex justify-center py-8">
+        <i class="fas fa-spinner fa-spin text-4xl text-blue-500"></i>
+    </div>
+
+    <!-- Result Container -->
+    <div id="motion-result" class="transition-all duration-500 ease-in-out">
+        <!-- Motions will appear here -->
+    </div>
+</div>
+
+<script>
+    function updateYear(val) {
+        document.getElementById('year-label').innerText = 'Year Range: ' + val + ' - 2026';
+    }
+
+    function startPrepWith(btn) {
+        const motionData = {
+            text: btn.dataset.motion,
+            infoSlide: btn.dataset.infoSlide,
+            category: btn.dataset.category,
+            year: btn.dataset.year,
+            competition: btn.dataset.competition,
+            difficulty: btn.dataset.difficulty
+        };
+        localStorage.setItem('motionForPrep', JSON.stringify(motionData));
+        window.location.href = '/prep';
+    }
+</script>
+{% endblock %}

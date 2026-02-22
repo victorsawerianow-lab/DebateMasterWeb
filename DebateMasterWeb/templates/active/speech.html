@@ -1,0 +1,635 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+    <!-- Global Header -->
+    <div
+        class="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-sm border-b border-gray-200 p-4 mb-6 rounded-b-xl flex justify-between items-center transition-all duration-300">
+        <div class="flex-1">
+            <h2 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-1">Motion</h2>
+            <p id="global-motion-text" class="text-lg font-bold text-gray-800 leading-tight">Loading motion...</p>
+        </div>
+
+        <div class="flex flex-col items-center justify-center px-8 border-x border-gray-200 mx-4">
+            <h2 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-1">Timer</h2>
+            <div class="flex items-center gap-3">
+                <span id="global-timer-display" class="text-3xl font-mono font-bold text-gray-800">07:00</span>
+                <div class="flex gap-1">
+                    <button id="timer-toggle-btn" onclick="toggleTimer()"
+                        class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 hover:bg-blue-200 flex items-center justify-center transition">
+                        <i class="fas fa-play text-sm" id="timer-icon"></i>
+                    </button>
+                    <button onclick="resetTimer()"
+                        class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 flex items-center justify-center transition">
+                        <i class="fas fa-undo text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-1 flex justify-end items-center gap-4">
+            <div class="text-right mr-2">
+                <h2 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-1">Role Active</h2>
+                <span
+                    class="inline-block px-3 py-1 bg-blue-100 text-blue-700 font-black rounded-lg text-lg tracking-wide">{{
+                    role }}</span>
+            </div>
+            <div class="flex flex-col gap-2">
+                <button id="import-btn" onclick="importPrepData()"
+                    class="hidden bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg text-sm font-bold hover:bg-indigo-200 transition">
+                    <i class="fas fa-file-import mr-1"></i> Import Prep
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="document.getElementById('strategy-modal').classList.remove('hidden')"
+                        class="bg-purple-100 text-purple-700 px-3 py-1.5 rounded-lg text-sm font-bold hover:bg-purple-200 transition">
+                        <i class="fas fa-brain"></i>
+                    </button>
+                    <a href="/prep"
+                        class="bg-gray-100 text-gray-600 hover:bg-gray-200 px-3 py-1.5 rounded-lg text-sm font-bold transition flex items-center justify-center">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form class="space-y-8">
+
+        <!-- Shared Prep Info Bar (all roles) -->
+        <div id="prep-info-bar" class="bg-indigo-50 p-4 rounded-xl border border-indigo-200 hidden">
+            <div class="mb-3">
+                <label class="text-xs font-bold text-indigo-500 uppercase">Motion</label>
+                <p id="speech-motion-text" class="text-base font-semibold text-gray-800 mt-1"></p>
+                <div id="speech-motion-meta" class="flex flex-wrap gap-2 mt-2 hidden">
+                </div>
+            </div>
+            <div id="speech-info-slide" class="bg-indigo-100 p-3 rounded-lg mb-3 text-sm text-gray-700 italic hidden">
+                <strong class="not-italic text-indigo-600">Info Slide:</strong>
+                <span id="speech-info-slide-text"></span>
+            </div>
+            <div id="speech-scope-row" class="bg-blue-50 p-3 rounded-lg mb-3 hidden">
+                <label class="text-xs font-bold text-blue-500 uppercase">Debate Scope</label>
+                <p id="speech-scope-text" class="text-sm text-gray-800 mt-1"></p>
+            </div>
+            <div id="speech-terms-row" class="mb-3 hidden">
+                <label class="text-xs font-bold text-indigo-500 uppercase">Defining Terms</label>
+                <div id="speech-terms-list" class="flex flex-wrap gap-2 mt-1"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-xs font-bold text-indigo-500 uppercase">Motion Type</label>
+                    <input id="speech-motion-type" type="text" placeholder="e.g. THW, THR, THBT"
+                        class="w-full p-2 border-b-2 border-indigo-200 focus:border-indigo-500 outline-none bg-transparent font-bold text-indigo-800">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-indigo-500 uppercase">Key Words</label>
+                    <input id="speech-keywords" type="text" placeholder="Key modifiers from prep"
+                        class="w-full p-2 border-b-2 border-indigo-200 focus:border-indigo-500 outline-none bg-transparent font-bold text-indigo-800">
+                </div>
+            </div>
+        </div>
+
+        <!-- PM / LO Layout -->
+        {% if role in ['PM', 'LO'] %}
+        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-500">
+            <h3 class="font-bold text-lg text-gray-800 mb-3"><i class="fas fa-chess-board mr-2"></i>Panel 1: The Setup &
+                Framing</h3>
+            <div class="grid gap-4">
+                <div>
+                    <label class="text-xs font-bold text-gray-500 uppercase">Context / Problem</label>
+                    <input type="text" placeholder="Why are we debating this NOW?"
+                        class="w-full p-2 border-b-2 border-gray-200 focus:border-blue-500 outline-none bg-transparent">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-gray-500 uppercase">Mechanism / Model</label>
+                    <textarea placeholder="Who does what? How is it enforced?"
+                        class="w-full p-2 border border-gray-200 rounded focus:ring-2 focus:ring-blue-500 outline-none min-h-[120px] overflow-hidden text-sm"></textarea>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-red-500 uppercase">Burden of Proof (Winning Metric)</label>
+                    <input type="text" placeholder="We win if we prove that..."
+                        class="w-full p-2 border-b-2 border-red-200 focus:border-red-500 outline-none bg-red-50">
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-indigo-500">
+            <h3 class="font-bold text-lg text-gray-800 mb-3"><i class="fas fa-project-diagram mr-2"></i>Panel 2: The
+                Linear Flow Canvas (Constructive)</h3>
+            <div class="text-xs text-gray-500 mb-2">Prompt: Problem → Root Cause → Mechanism → Impact → Weighing</div>
+            <textarea placeholder="Unstructured rapid-input canvas for your main constructive arguments..."
+                class="w-full p-4 border rounded-lg min-h-[400px] overflow-hidden text-sm focus:ring-2 focus:ring-indigo-500 outline-none resize-none"></textarea>
+        </div>
+
+        <div class="bg-red-50 p-6 rounded-xl shadow-sm border-l-4 border-red-500">
+            <h3 class="font-bold text-lg text-red-800 mb-3"><i class="fas fa-shield-alt mr-2"></i>Panel 3: Pre-emption
+            </h3>
+            <div class="text-xs text-red-500 mb-2 font-bold">What is the opponent's best case and why does our metric
+                still win?</div>
+            <textarea placeholder="Anticipate and destroy their strongest argument before they even make it..."
+                class="w-full p-3 border-2 border-red-200 rounded-lg min-h-[150px] overflow-hidden text-sm focus:border-red-500 outline-none resize-none bg-white"></textarea>
+        </div>
+
+        <!-- Deputies Layout (NEW) -->
+        {% elif role in ['DPM', 'DLO'] %}
+        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-purple-500">
+            <h3 class="font-bold text-lg text-gray-800 mb-2"><i class="fas fa-globe mr-2"></i>Panel 1: The "Worldview"
+                Intro</h3>
+            <p class="text-xs text-gray-500 mb-3">Frame your case as a cohesive worldview, not just a list of arguments.
+            </p>
+            <textarea
+                placeholder="What is the overarching narrative of our side? What fundamental truth are we defending?"
+                class="w-full p-3 border rounded-lg min-h-[120px] overflow-hidden text-sm focus:ring-2 focus:ring-purple-500 outline-none resize-none"></textarea>
+        </div>
+
+        <div class="bg-red-50 p-6 rounded-xl shadow-sm border-l-4 border-red-500">
+            <h3 class="font-bold text-lg text-red-800 mb-3"><i class="fas fa-fist-raised mr-2"></i>Panel 2: Tiered
+                Rebuttal</h3>
+            <p class="text-xs text-red-600 mb-3 font-bold">Attack Opening opponents systematically:</p>
+
+            <div class="space-y-4">
+                <div class="flex gap-4 items-start">
+                    <div class="bg-red-200 text-red-800 font-bold px-3 py-1 rounded w-32 shrink-0 text-center text-sm">
+                        1. Not True</div>
+                    <textarea placeholder="Why is their premise flawed? Where is the logical leap?"
+                        class="flex-1 p-2 border rounded-lg min-h-[100px] overflow-hidden text-sm focus:ring-1 focus:ring-red-500 outline-none"></textarea>
+                </div>
+                <div class="flex gap-4 items-start">
+                    <div
+                        class="bg-orange-200 text-orange-800 font-bold px-3 py-1 rounded w-32 shrink-0 text-center text-sm">
+                        2. Not Important</div>
+                    <textarea placeholder="Even if true, why is the impact minimal or localized?"
+                        class="flex-1 p-2 border rounded-lg min-h-[100px] overflow-hidden text-sm focus:ring-1 focus:ring-orange-500 outline-none"></textarea>
+                </div>
+                <div class="flex gap-4 items-start">
+                    <div
+                        class="bg-green-200 text-green-800 font-bold px-3 py-1 rounded w-32 shrink-0 text-center text-sm">
+                        3. We Outweigh</div>
+                    <textarea placeholder="Even if important, why is our impact definitively worse/better?"
+                        class="flex-1 p-2 border rounded-lg min-h-[100px] overflow-hidden text-sm focus:ring-1 focus:ring-green-500 outline-none"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-blue-50 p-6 rounded-xl shadow-sm border-l-4 border-blue-500">
+            <h3 class="font-bold text-lg text-blue-800 mb-3"><i class="fas fa-tools mr-2"></i>Panel 3: Rebuilding Canvas
+            </h3>
+            <div class="grid grid-cols-3 gap-4">
+                <div class="col-span-1 border-r border-blue-200 pr-4">
+                    <label class="text-xs font-bold text-blue-600 uppercase mb-1 block">Contextualize</label>
+                    <textarea placeholder="Why did my partner's point matter?"
+                        class="w-full p-2 border border-blue-200 rounded text-sm min-h-[200px] overflow-hidden focus:ring-1 focus:ring-blue-400 outline-none bg-white"></textarea>
+                </div>
+                <div class="col-span-1 border-r border-blue-200 pr-4">
+                    <label class="text-xs font-bold text-blue-600 uppercase mb-1 block">Respond Back</label>
+                    <textarea placeholder="What did Opp say? Why are they wrong?"
+                        class="w-full p-2 border border-blue-200 rounded text-sm min-h-[200px] overflow-hidden focus:ring-1 focus:ring-blue-400 outline-none bg-white"></textarea>
+                </div>
+                <div class="col-span-1">
+                    <label class="text-xs font-bold text-blue-600 uppercase mb-1 block">Summarize</label>
+                    <textarea placeholder="Reiterate the winning mechanism."
+                        class="w-full p-2 border border-blue-200 rounded text-sm min-h-[200px] overflow-hidden focus:ring-1 focus:ring-blue-400 outline-none bg-white"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-green-50 p-6 rounded-xl shadow-sm border-l-4 border-green-500">
+            <h3 class="font-bold text-lg text-green-800 mb-2"><i class="fas fa-balance-scale mr-2"></i>Panel 4: Final
+                Weigh-Up</h3>
+            <textarea placeholder="Metrics on why your opening half beats their opening half..."
+                class="w-full p-3 border border-green-200 rounded-lg min-h-[150px] overflow-hidden text-sm focus:ring-2 focus:ring-green-500 outline-none resize-none bg-white"></textarea>
+        </div>
+        <!-- Member Layout -->
+        {% elif role in ['MG', 'MO', 'MEMBER', 'Member Gov', 'Member Opp'] %}
+        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-indigo-500">
+            <h3 class="font-bold text-lg text-indigo-800 mb-2"><i class="fas fa-binoculars mr-2"></i>Panel 1: Opening
+                Tracker (Anti-Knifing)</h3>
+            <p class="text-xs text-indigo-600 mb-3">Log your Opening's claims: What did they prove? What did they fail
+                to prove?</p>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-xs font-bold text-indigo-500 uppercase">They Proved</label>
+                    <textarea placeholder="e.g. Mechanism A works, but impact is low..."
+                        class="w-full p-2 border rounded min-h-[150px] overflow-hidden text-sm focus:ring-1 focus:ring-indigo-500 outline-none"></textarea>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-indigo-500 uppercase">They Missed / Failed</label>
+                    <textarea placeholder="e.g. Ignored the long-term economic harm..."
+                        class="w-full p-2 border rounded min-h-[150px] overflow-hidden text-sm focus:ring-1 focus:ring-indigo-500 outline-none"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-yellow-50 p-6 rounded-xl shadow-md border-l-4 border-yellow-500 transform scale-[1.02]">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-xl text-yellow-800"><i class="fas fa-lightbulb mr-2"></i>Panel 2: Extension
+                    Setup</h3>
+                <span
+                    class="bg-yellow-200 text-yellow-800 text-xs px-2 py-1 rounded-full font-bold uppercase tracking-wider">Distinctness
+                    Check</span>
+            </div>
+
+            <div class="mb-4">
+                <label class="text-xs font-bold text-gray-500 uppercase block mb-1">How is this distinct?</label>
+                <select
+                    class="w-full p-2 border border-yellow-300 rounded font-bold text-yellow-900 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                    <option value="" disabled selected>Select Extension Type...</option>
+                    <option value="mechanism">New Mechanism (How it happens)</option>
+                    <option value="stakeholder">New Stakeholder (Who is affected)</option>
+                    <option value="metric">New Weighing Metric (Why it matters more)</option>
+                </select>
+            </div>
+
+            <input type="text" placeholder="Extension Tagline (Make it snappy)"
+                class="w-full font-bold text-xl p-2 border-b-2 border-yellow-300 mb-2 focus:outline-none focus:border-yellow-600 bg-transparent">
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-gray-600">
+            <h3 class="font-bold text-lg text-gray-800 mb-2"><i class="fas fa-stream mr-2"></i>Panel 3: The Linear Flow
+                Canvas (Extension)</h3>
+            <p class="text-xs text-gray-500 mb-3">Focus strictly on Point A to Point B logic for the new material.</p>
+            <textarea placeholder="Unstructured rapid-input canvas for your extension logic..."
+                class="w-full p-4 border rounded-lg min-h-[400px] overflow-hidden text-sm focus:ring-2 focus:ring-gray-500 outline-none resize-none"></textarea>
+        </div>
+
+        <div class="bg-red-50 p-6 rounded-xl shadow-sm border-l-4 border-red-500">
+            <h3 class="font-bold text-lg text-red-800 mb-2"><i class="fas fa-bolt mr-2"></i>Panel 4: Diagonal Rebuttal
+            </h3>
+            <p class="text-xs text-red-600 mb-3">Direct responses to the Top Half team on the opposite bench.</p>
+            <textarea placeholder="Why does our extension specifically defeat their Opening's best case?"
+                class="w-full p-3 border border-red-200 rounded-lg min-h-[150px] overflow-hidden text-sm focus:ring-2 focus:ring-red-500 outline-none resize-none bg-white"></textarea>
+        </div>
+        <!-- Whip Layout -->
+        {% elif role in ['GW', 'OW', 'WHIP', 'Whip Gov', 'Whip Opp'] %}
+        <div class="space-y-6">
+            <div class="bg-blue-50 p-4 rounded-xl border-l-4 border-blue-600 shadow-sm flex items-start gap-4">
+                <i class="fas fa-exclamation-triangle text-blue-600 text-2xl mt-1"></i>
+                <div>
+                    <h3 class="font-bold text-blue-900">Whip Strategy & Warning</h3>
+                    <p class="text-sm text-blue-800">Don't just summarize. <strong>Clash</strong> and
+                        <strong>Weigh</strong> using your Member's extension. <br>
+                        <span class="text-red-600 font-bold">🚨 New non-responsive material is a WUDC rule violation.
+                            Any new mechanisms you type will be highlighted in RED if not present in your Member's
+                            notes.</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-purple-500">
+                <h3 class="font-bold text-lg text-gray-800 mb-2"><i class="fas fa-globe mr-2"></i>Panel 1: The
+                    "Worldview" Intro</h3>
+                <p class="text-xs text-gray-500 mb-3">Frame the overarching narrative of the back half.</p>
+                <textarea placeholder="What is the story of this debate from our side's perspective?"
+                    class="w-full p-3 border rounded-lg min-h-[120px] overflow-hidden text-sm focus:ring-2 focus:ring-purple-500 outline-none resize-none"></textarea>
+            </div>
+
+            <div class="bg-gray-50 p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-lg text-gray-800"><i class="fas fa-layer-group mr-2"></i>Panel 2: The
+                        Clash Matrix</h3>
+                    <div class="text-xs font-bold bg-white text-gray-600 px-3 py-1 border rounded-lg shadow-sm">Group
+                        arguments by theme</div>
+                </div>
+
+                <div class="space-y-6">
+                    {% for i in range(1, 4) %}
+                    <div
+                        class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden transform hover:-translate-y-1 transition duration-200">
+                        <div class="bg-gray-100 p-3 border-b border-gray-200 flex items-center">
+                            <span
+                                class="bg-gray-800 text-white w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold mr-3">{{
+                                i }}</span>
+                            <input type="text" placeholder="Clash Point (e.g., Who helps the poor?)"
+                                class="flex-grow font-bold bg-transparent outline-none text-gray-800 placeholder-gray-400">
+                        </div>
+                        <div class="p-4 grid md:grid-cols-2 gap-4">
+                            <div>
+                                <div class="text-xs font-bold text-red-500 uppercase mb-1">They Said (Steelmann)</div>
+                                <textarea
+                                    class="w-full p-2 text-sm border rounded min-h-[150px] overflow-hidden bg-red-50 resize-none focus:outline-none focus:ring-1 focus:ring-red-400 nlp-input"
+                                    placeholder="Their strongest point on this clash..."></textarea>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-green-600 uppercase mb-1">We Won Because (Weighing)
+                                </div>
+                                <div class="space-y-2">
+                                    <textarea
+                                        class="w-full p-2 text-sm border rounded min-h-[100px] overflow-hidden bg-green-50 resize-none focus:outline-none focus:ring-1 focus:ring-green-400 nlp-input"
+                                        placeholder="Response: Why their point falls..."></textarea>
+                                    <textarea
+                                        class="w-full p-2 text-sm border-2 border-green-200 rounded min-h-[100px] overflow-hidden bg-green-50 resize-none focus:outline-none focus:ring-2 focus:ring-green-500 nlp-input"
+                                        placeholder="Weighing: Why our extension outweighs their material..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="bg-blue-50 p-6 rounded-xl shadow-sm border-l-4 border-blue-500">
+                <h3 class="font-bold text-lg text-blue-800 mb-3"><i class="fas fa-shield-alt mr-2"></i>Panel 3:
+                    Extension Rebuilding & Weighing</h3>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="col-span-1 border-r border-blue-200 pr-4">
+                        <label class="text-xs font-bold text-blue-600 uppercase mb-1 block">Contextualize</label>
+                        <textarea placeholder="Why does our extension matter most?"
+                            class="w-full p-2 border border-blue-200 rounded text-sm min-h-[200px] overflow-hidden focus:ring-1 focus:ring-blue-400 outline-none bg-white nlp-input"></textarea>
+                    </div>
+                    <div class="col-span-1 border-r border-blue-200 pr-4">
+                        <label class="text-xs font-bold text-blue-600 uppercase mb-1 block">Rebuild</label>
+                        <textarea placeholder="Defend Member against diagonal attacks..."
+                            class="w-full p-2 border border-blue-200 rounded text-sm min-h-[200px] overflow-hidden focus:ring-1 focus:ring-blue-400 outline-none bg-white nlp-input"></textarea>
+                    </div>
+                    <div class="col-span-1">
+                        <label class="text-xs font-bold text-blue-600 uppercase mb-1 block">Diagonal Weigh-up</label>
+                        <textarea placeholder="Why does Closing beat Opening? Why does Gov beat Opp?"
+                            class="w-full p-2 border border-blue-200 rounded text-sm min-h-[200px] overflow-hidden focus:ring-1 focus:ring-blue-400 outline-none bg-white font-bold text-blue-900 nlp-input"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </form>
+</div>
+
+<!-- Strategy Cheat Sheet Modal -->
+<div id="strategy-modal"
+    class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 backdrop-blur-sm"
+    onclick="if(event.target === this) document.getElementById('strategy-modal').classList.add('hidden')">
+    <div class="bg-white rounded-xl p-8 max-w-lg w-full relative shadow-2xl">
+        <button onclick="document.getElementById('strategy-modal').classList.add('hidden')"
+            class="absolute top-4 right-4 text-gray-400 hover:text-gray-800">
+            <i class="fas fa-times text-xl"></i>
+        </button>
+        <h3 class="text-2xl font-bold mb-4 text-gray-800">Advanced Debate Strategy</h3>
+
+        <div class="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
+            <div>
+                <h4 class="font-bold text-blue-600">Rebuttal Layers</h4>
+                <ol class="list-decimal list-inside text-sm text-gray-600 ml-2 space-y-1">
+                    <li><strong>Direct Denial:</strong> "The mechanism doesn't work because..."</li>
+                    <li><strong>Mitigation:</strong> "Even if it works, the impact is small..."</li>
+                    <li><strong>Turning/Weighing:</strong> "Even if big, ours is more important."</li>
+                </ol>
+            </div>
+
+            <div class="border-t pt-4">
+                <h4 class="font-bold text-purple-600">For Members (Extensions)</h4>
+                <ul class="list-disc list-inside text-sm text-gray-600 ml-2 space-y-1">
+                    <li><strong>The Missing Link:</strong> Fill a logic hole OG left.</li>
+                    <li><strong>The Impact Turn:</strong> Show why the impact is actually bad.</li>
+                    <li><strong>New Group:</strong> "They talked about middle class, we defend the poor."</li>
+                </ul>
+            </div>
+
+            <div class="border-t pt-4">
+                <h4 class="font-bold text-red-600">Sequential Rebuttal (Social Issues)</h4>
+                <p class="text-sm text-gray-600">1. <strong>Contradict:</strong> "No coercion exists." <br> 2.
+                    <strong>Alternative:</strong> "Even if it does, the alternative is alienation."
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ── Timer Logic ──
+    let timerInterval = null;
+    let timeLeft = 420; // 7 minutes
+    let isTimerRunning = false;
+
+    function formatTime(seconds) {
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function updateTimerDisplay() {
+        const display = document.getElementById('global-timer-display');
+        if (display) {
+            display.textContent = formatTime(timeLeft);
+            if (timeLeft <= 60 && timeLeft > 0) {
+                display.classList.add('text-red-500');
+                display.classList.remove('text-gray-800');
+            } else if (timeLeft === 0) {
+                display.classList.add('text-red-600', 'animate-pulse');
+            } else {
+                display.classList.remove('text-red-500', 'text-red-600', 'animate-pulse');
+                display.classList.add('text-gray-800');
+            }
+        }
+    }
+
+    function toggleTimer() {
+        const icon = document.getElementById('timer-icon');
+        const btn = document.getElementById('timer-toggle-btn');
+
+        if (isTimerRunning) {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            icon.classList.remove('fa-pause');
+            icon.classList.add('fa-play');
+            btn.classList.remove('bg-orange-100', 'text-orange-600', 'hover:bg-orange-200');
+            btn.classList.add('bg-blue-100', 'text-blue-600', 'hover:bg-blue-200');
+        } else {
+            if (timeLeft === 0) return;
+            isTimerRunning = true;
+            icon.classList.remove('fa-play');
+            icon.classList.add('fa-pause');
+            btn.classList.remove('bg-blue-100', 'text-blue-600', 'hover:bg-blue-200');
+            btn.classList.add('bg-orange-100', 'text-orange-600', 'hover:bg-orange-200');
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    toggleTimer(); // Stop it
+                }
+            }, 1000);
+        }
+    }
+
+    function resetTimer() {
+        if (isTimerRunning) toggleTimer();
+        timeLeft = 420;
+        updateTimerDisplay();
+    }
+
+    // ── NLP Warning System for Whips ──
+    function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+
+    const checkNewMaterial = debounce(function (event) {
+        const textarea = event.target;
+        const text = textarea.value;
+        const dataStr = localStorage.getItem('debatePrepData');
+
+        // Only run if we are a whip and have prep data
+        const role = '{{ role }}';
+        const isWhip = ['GW', 'OW', 'WHIP', 'Whip Gov', 'Whip Opp'].includes(role);
+
+        if (!isWhip || !dataStr) return;
+
+        try {
+            const data = JSON.parse(dataStr);
+            console.log("Checking Member Data for distinctness...");
+
+            // Dummy NLP: Look for word "new_mechanism_trigger" 
+            // In a real app we'd compare text against data.contentions / data.arguments
+            const dangerWords = ['fundamentally new', 'never brought up', 'totally different mechanism'];
+            let hasDanger = false;
+
+            for (const w of dangerWords) {
+                if (text.toLowerCase().includes(w)) {
+                    hasDanger = true;
+                    break;
+                }
+            }
+
+            if (hasDanger) {
+                textarea.classList.add('border-red-500', 'ring-2', 'ring-red-500', 'bg-red-50', 'text-red-900', 'focus:ring-red-500', 'focus:border-red-500');
+                textarea.classList.remove('border-green-200', 'border-blue-200', 'bg-white', 'focus:ring-green-500', 'focus:ring-green-400', 'focus:ring-blue-400', 'focus:border-blue-400');
+            } else {
+                textarea.classList.remove('border-red-500', 'ring-2', 'ring-red-500', 'bg-red-50', 'text-red-900', 'focus:ring-red-500', 'focus:border-red-500');
+            }
+        } catch (e) {
+            console.error("NLP Check Error:", e);
+        }
+    }, 500);
+
+    // ── Prep Data Auto-Import ──
+    document.addEventListener('DOMContentLoaded', () => {
+        updateTimerDisplay();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const autoImport = urlParams.get('autoImport');
+        const hasData = localStorage.getItem('debatePrepData');
+
+        if (hasData) {
+            try {
+                const data = JSON.parse(hasData);
+                const gMotion = document.getElementById('global-motion-text');
+                if (gMotion && data.motionText) gMotion.textContent = data.motionText;
+            } catch (e) { }
+        }
+
+        // Attach NLP listener to whip inputs
+        const nlpInputs = document.querySelectorAll('.nlp-input');
+        nlpInputs.forEach(input => {
+            input.addEventListener('input', checkNewMaterial);
+        });
+
+        if (hasData) {
+            const btn = document.getElementById('import-btn');
+            if (btn) btn.classList.remove('hidden');
+
+            if (autoImport) {
+                importPrepData();
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        }
+    });
+
+    function importPrepData() {
+        const raw = localStorage.getItem('debatePrepData');
+        if (!raw) return;
+        const data = JSON.parse(raw);
+
+        // ── Shared Info Bar ──
+        const infoBar = document.getElementById('prep-info-bar');
+        if (infoBar) infoBar.classList.remove('hidden');
+
+        const motionTextEl = document.getElementById('speech-motion-text');
+        if (motionTextEl) motionTextEl.textContent = data.motionText || '';
+
+        const gMotion = document.getElementById('global-motion-text');
+        if (gMotion && data.motionText) gMotion.textContent = data.motionText;
+
+        // Info slide
+        if (data.infoSlide) {
+            const slideEl = document.getElementById('speech-info-slide');
+            const slideText = document.getElementById('speech-info-slide-text');
+            if (slideEl && slideText) {
+                slideText.textContent = data.infoSlide;
+                slideEl.classList.remove('hidden');
+            }
+        }
+
+        // Source metadata badges
+        const metaEl = document.getElementById('speech-motion-meta');
+        if (metaEl) {
+            const badges = [];
+            if (data.motionCategory) badges.push(data.motionCategory);
+            if (data.motionYear) badges.push(data.motionYear);
+            if (data.motionCompetition) badges.push(data.motionCompetition);
+            if (badges.length > 0) {
+                metaEl.innerHTML = badges.map(b => '<span class="bg-indigo-200 text-indigo-800 text-xs px-2 py-0.5 rounded-full font-bold">' + b + '</span>').join('');
+                metaEl.classList.remove('hidden');
+            }
+        }
+
+        // Debate scope
+        if (data.debateScope) {
+            const scopeEl = document.getElementById('speech-scope-row');
+            const scopeText = document.getElementById('speech-scope-text');
+            if (scopeEl && scopeText) { scopeText.textContent = data.debateScope; scopeEl.classList.remove('hidden'); }
+        }
+
+        // Defining terms
+        if (data.definingTerms && data.definingTerms.length > 0) {
+            const termsRow = document.getElementById('speech-terms-row');
+            const termsList = document.getElementById('speech-terms-list');
+            if (termsRow && termsList) {
+                termsList.innerHTML = data.definingTerms.map(t => '<span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-lg font-bold"><strong>' + t.term + ':</strong> ' + t.definition + '</span>').join('');
+                termsRow.classList.remove('hidden');
+            }
+        }
+
+        const motionTypeField = document.getElementById('speech-motion-type');
+        if (motionTypeField) motionTypeField.value = data.motionType || '';
+
+        const keywordsField = document.getElementById('speech-keywords');
+        if (keywordsField) keywordsField.value = data.keywords || '';
+
+        // ── Setup Section (PM / LO) ──
+        const contextField = document.querySelector('input[placeholder*="Why are we debating"]');
+        if (contextField && data.bigPicture) {
+            contextField.value = (data.bigPicture.problem || '') + (data.motionType ? ' [' + data.motionType + ']' : '');
+        }
+
+        // Use first non-dropped argument's first mechanism
+        const activeArgs = (data.arguments || []).filter(a => !a.dropped);
+        const mechField = document.querySelector('textarea[placeholder*="Who does what"]');
+        if (mechField && activeArgs.length > 0 && activeArgs[0].mechanisms && activeArgs[0].mechanisms.length > 0) {
+            mechField.value = activeArgs[0].mechanisms[0].mechanism || '';
+        }
+
+        const burdenField = document.querySelector('input[placeholder*="We win if we prove"]');
+        if (burdenField && data.bigPicture) {
+            burdenField.value = data.bigPicture.why || '';
+        }
+
+        // ── Constructive arguments to Flow Canvas? ──
+        // For now, leave canvases empty or map them.
+
+        // Visual feedback
+        const btn = document.getElementById('import-btn');
+        if (btn) {
+            btn.innerHTML = '<i class="fas fa-check mr-1"></i> Imported';
+            btn.classList.remove('bg-indigo-100', 'text-indigo-700');
+            btn.classList.add('bg-green-100', 'text-green-800');
+        }
+    }
+</script>
+{% endblock %}
